@@ -3,6 +3,7 @@ import unittest
 
 from datacamp_revise.ingest.outline import (
     exercise_index_from_url,
+    infer_exercise_type,
     normalize_datacamp_url,
 )
 from datacamp_revise.ingest.transcripts import (
@@ -53,6 +54,33 @@ class IngestUrlTests(unittest.TestCase):
         self.assertIsNone(
             exercise_index_from_url("https://www.datacamp.com/course?ex=invalid")
         )
+
+    def test_infers_video_exercises_from_outline_metadata(self):
+        self.assertEqual(
+            infer_exercise_type({"exerciseType": "video", "text": "Introduction"}),
+            "video",
+        )
+        self.assertEqual(
+            infer_exercise_type(
+                {"text": "Video exercise", "href": "https://www.datacamp.com/course?ex=1"}
+            ),
+            "video",
+        )
+        self.assertEqual(
+            infer_exercise_type(
+                {"href": "https://www.datacamp.com/campus/courses/course/video?ex=7"}
+            ),
+            "video",
+        )
+
+    def test_infers_coding_and_quiz_exercises_as_non_video(self):
+        coding_row = {"exerciseType": "coding", "text": "Write a function"}
+        quiz_row = {"exerciseType": "multiple-choice", "text": "Check your understanding"}
+        unknown_row = {"text": "Exercise", "href": "https://www.datacamp.com/course?ex=3"}
+
+        self.assertEqual(infer_exercise_type(coding_row), "coding")
+        self.assertEqual(infer_exercise_type(quiz_row), "non-video")
+        self.assertEqual(infer_exercise_type(unknown_row), "non-video")
 
     def test_detects_login_redirects(self):
         """Execute test detects login redirects.

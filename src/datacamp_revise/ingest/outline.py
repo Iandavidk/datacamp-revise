@@ -54,6 +54,39 @@ def exercise_index_from_url(url: str) -> int | None:
         return None
 
 
+def infer_exercise_type(row: dict) -> str:
+    """Infer an exercise type from outline metadata and URL hints."""
+    values = []
+    for key in (
+        "exerciseType",
+        "exercise_type",
+        "type",
+        "kind",
+        "icon",
+        "className",
+        "dataType",
+        "text",
+        "ariaLabel",
+        "href",
+    ):
+        value = row.get(key)
+        if value:
+            values.append(str(value).lower())
+
+    combined = " ".join(values)
+    if re.search(r"(?:^|[^a-z])video(?:[^a-z]|$)|video[_-]?exercise", combined):
+        return "video"
+    if re.search(
+        r"(?:coding|code[_ -]?exercise|multiple[_ -]?choice|quiz|tab[_ -]?exercise"
+        r"|drag[_ -]?and[_ -]?drop|fill[_ -]?in[_ -]?the[_ -]?blank)",
+        combined,
+    ):
+        return "coding" if re.search(r"\b(?:coding|code)\b", combined) else "non-video"
+    if re.search(r"/video(?:/|$|\\?)", str(row.get("href") or "").lower()):
+        return "video"
+    return "non-video"
+
+
 def fetch_course_outline(
     manifest: CourseManifest,
     storage_state: str | None = None,
@@ -112,6 +145,14 @@ def fetch_course_outline(
                         href: url.href,
                         ex: url.searchParams.get('ex'),
                         text: (anchor.innerText || anchor.getAttribute('aria-label') || '').trim(),
+                        ariaLabel: anchor.getAttribute('aria-label') || '',
+                        className: anchor.className || '',
+                        exerciseType:
+                            anchor.dataset.exerciseType ||
+                            anchor.dataset.type ||
+                            anchor.closest('[data-exercise-type]')?.dataset.exerciseType ||
+                            anchor.closest('[data-testid]')?.dataset.testid ||
+                            '',
                         chapterTitle: (chapterHeading?.innerText || '').trim(),
                         chapterSlug: url.pathname.split('/').filter(Boolean).at(-1) || ''
                     });
@@ -141,6 +182,7 @@ def fetch_course_outline(
 
         title = re.sub(r"\b\d+\s*XP\b", "", row.get("text") or f"Exercise {exercise_index}").strip()
         full_url = normalize_datacamp_url(urljoin(public_course_url, row["href"]))
+        exercise_type = infer_exercise_type(row)
         items.append(
             ExerciseItem(
                 chapter_number=ch_num,
@@ -148,7 +190,8 @@ def fetch_course_outline(
                 chapter_slug=slugify(chapter_title),
                 exercise_index=exercise_index,
                 title=title,
-                is_video=True,
+                exercise_type=exercise_type,
+                is_video=exercise_type == "video",
                 url=full_url,
             )
         )

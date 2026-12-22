@@ -25,7 +25,8 @@ class ExerciseItem(BaseModel):
     chapter_slug: str
     exercise_index: int
     title: str
-    is_video: bool = True
+    exercise_type: str = "unknown"
+    is_video: bool = False
     url: str
 
 

@@ -95,7 +95,8 @@ def run(
     if outline_path.exists():
         from datacamp_revise.models import ExerciseItem
         items = [ExerciseItem.model_validate(x) for x in json.loads(outline_path.read_text(encoding="utf-8"))]
-        if not items:
+        cache_is_legacy = any(item.exercise_type == "unknown" for item in items)
+        if not items or cache_is_legacy:
             items = fetch_course_outline(manifest, storage_state=storage_state, headless=headless)
             if items:
                 outline_path.parent.mkdir(parents=True, exist_ok=True)
