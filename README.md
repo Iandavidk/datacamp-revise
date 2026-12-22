@@ -227,6 +227,12 @@ reduce_model: gemini-3.5-flash-lite
 
 The map model synthesizes each chapter; the reduce model creates the course-wide summary and cheatsheet.
 
+To override the provider and models at runtime, use:
+
+```powershell
+python -m datacamp_revise.cli run --provider openai --map-model gpt-4o-mini --reduce-model gpt-4o-mini
+```
+
 Supported providers and environment variables:
 
 | Provider | `provider` value | API key variable | Default models are supplied by your config |
