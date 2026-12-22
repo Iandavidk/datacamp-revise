@@ -9,9 +9,14 @@ from datacamp_revise.models import ChapterBundle, ChapterRevision
 from datacamp_revise.synthesize.llm import (
     _build_chapter_prompt,
     _require_response_text,
+    chapter_bundle_has_source_content,
+    synthesize_chapter,
     synthesize_course,
 )
-from datacamp_revise.synthesize.providers import create_text_provider
+from datacamp_revise.synthesize.providers import (
+    _strict_json_schema,
+    create_text_provider,
+)
 
 
 class ResponseTextTests(unittest.TestCase):
@@ -70,6 +75,48 @@ class ResponseTextTests(unittest.TestCase):
 
 class ChapterPromptTests(unittest.TestCase):
     """The chapter prompt tests type."""
+    def test_empty_bundle_is_detected_when_sources_contain_only_blank_text(self):
+        bundle = ChapterBundle(
+            chapter_number=2,
+            chapter_title="Testing",
+            slides=[],
+            transcripts=[],
+        )
+
+        self.assertFalse(chapter_bundle_has_source_content(bundle))
+
+    def test_bundle_with_source_text_is_detected(self):
+        from datacamp_revise.models import SlidePage
+
+        bundle = ChapterBundle(
+            chapter_number=2,
+            chapter_title="Testing",
+            slides=[SlidePage(page_number=1, text="Use a function.")],
+        )
+
+        self.assertTrue(chapter_bundle_has_source_content(bundle))
+
+    def test_synthesis_refuses_empty_bundle_before_provider_call(self):
+        class Provider:
+            def generate_text(self, **kwargs):
+                raise AssertionError("provider should not be called")
+
+        bundle = ChapterBundle(
+            chapter_number=2,
+            chapter_title="Testing",
+        )
+
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(RuntimeError, "no slide or transcript source text"):
+                synthesize_chapter(
+                    client=Provider(),
+                    model="test-model",
+                    course_title="Test Course",
+                    course_code=123,
+                    bundle=bundle,
+                    cache_path=Path(tmp) / "chapter.json",
+                )
+
     def test_prompts_for_complete_long_form_integrated_study_guide(self):
         """Execute test prompts for complete long form integrated study guide.
         """
@@ -178,10 +225,60 @@ class ProviderFactoryTests(unittest.TestCase):
             ):
                 create_text_provider("kimi")
 
+    def test_gemini_uses_provider_safe_json_schema(self):
+        """Gemini uses response_json_schema and inlines Pydantic refs."""
+        client = mock.Mock()
+        client.models.generate_content.return_value.text = '{"answer":"ok"}'
+
+        with mock.patch("google.genai.Client", return_value=client):
+            provider = create_text_provider("gemini", api_key="test-key")
+
+        schema = {
+            "$defs": {
+                "Nested": {
+                    "type": "object",
+                    "properties": {"value": {"type": "integer"}},
+                },
+            },
+            "type": "object",
+            "properties": {"nested": {"$ref": "#/$defs/Nested"}},
+        }
+
+        text = provider.generate_text(
+            model="gemini-test",
+            prompt="Answer",
+            response_schema=schema,
+        )
+
+        self.assertEqual(text, '{"answer":"ok"}')
+        config = client.models.generate_content.call_args.kwargs["config"]
+        self.assertIn("response_json_schema", config)
+        self.assertNotIn("response_schema", config)
+        strict = config["response_json_schema"]
+        self.assertNotIn("$defs", strict)
+        self.assertNotIn("$ref", json.dumps(strict))
+        self.assertFalse(strict["additionalProperties"])
+        self.assertFalse(strict["properties"]["nested"]["additionalProperties"])
+
     def test_anthropic_requests_large_structured_output(self):
         """Anthropic requests enough tokens and sends the JSON schema."""
         provider = create_text_provider("anthropic", api_key="test-key")
-        schema = {"type": "object", "properties": {"answer": {"type": "string"}}}
+        schema = {
+            "type": "object",
+            "properties": {
+                "answer": {"type": "string"},
+                "nested": {
+                    "$ref": "#/$defs/Nested",
+                },
+            },
+            "$defs": {
+                "Nested": {
+                    "type": "object",
+                    "properties": {"value": {"type": "integer"}},
+                    "required": ["value"],
+                },
+            },
+        }
 
         response = mock.Mock()
         response.raise_for_status.return_value = None
@@ -206,8 +303,53 @@ class ProviderFactoryTests(unittest.TestCase):
         self.assertEqual(post_mock.call_args.kwargs["timeout"], 300)
         self.assertEqual(
             payload["output_config"]["format"]["schema"],
-            schema,
+            {
+                "type": "object",
+                "properties": {
+                    "answer": {"type": "string"},
+                    "nested": {
+                        "type": "object",
+                        "properties": {"value": {"type": "integer"}},
+                        "required": ["value"],
+                        "additionalProperties": False,
+                    },
+                },
+                "additionalProperties": False,
+            },
         )
+
+    def test_strict_schema_inlines_refs_and_closes_objects(self):
+        schema = {
+            "$defs": {
+                "Item": {
+                    "type": "object",
+                    "properties": {"name": {"type": "string"}},
+                    "required": ["name"],
+                },
+            },
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {"$ref": "#/$defs/Item"},
+                },
+            },
+        }
+
+        strict = _strict_json_schema(schema)
+        chapter_strict = _strict_json_schema(
+            ChapterRevision.model_json_schema()
+        )
+
+        self.assertNotIn("$defs", strict)
+        self.assertNotIn("$ref", json.dumps(strict))
+        self.assertFalse(strict["additionalProperties"])
+        self.assertFalse(
+            strict["properties"]["items"]["items"]["additionalProperties"]
+        )
+        self.assertNotIn("$defs", json.dumps(chapter_strict))
+        self.assertNotIn("$ref", json.dumps(chapter_strict))
+        self.assertFalse(chapter_strict["additionalProperties"])
 
 
 if __name__ == "__main__":

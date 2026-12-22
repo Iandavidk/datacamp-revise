@@ -11,7 +11,11 @@ from datacamp_revise.ingest.outline import fetch_course_outline
 from datacamp_revise.ingest.slides import download_and_parse_chapter_slides
 from datacamp_revise.ingest.transcripts import fetch_video_transcript
 from datacamp_revise.models import ChapterBundle, ChapterRevision, CourseManifest
-from datacamp_revise.synthesize.llm import synthesize_chapter, synthesize_course
+from datacamp_revise.synthesize.llm import (
+    chapter_bundle_has_source_content,
+    synthesize_chapter,
+    synthesize_course,
+)
 from datacamp_revise.synthesize.providers import create_text_provider
 
 load_dotenv()
@@ -144,6 +148,13 @@ def run(
     chapter_revisions: list[ChapterRevision] = []
     for ch_num in sorted(chapters_map.keys()):
         bundle = chapters_map[ch_num]
+        if not chapter_bundle_has_source_content(bundle):
+            typer.echo(
+                f"Skipping Chapter {ch_num}: no slide or transcript source text.",
+                err=True,
+            )
+            continue
+
         parsed_path = course_data / "parsed" / f"chapter_{ch_num:02d}.json"
         parsed_path.parent.mkdir(parents=True, exist_ok=True)
         parsed_path.write_text(bundle.model_dump_json(indent=2), encoding="utf-8")
@@ -157,6 +168,13 @@ def run(
             cache_path=course_data / "synthesized" / f"chapter_{ch_num:02d}_study_guide_v2.json",
         )
         chapter_revisions.append(rev)
+
+    if not chapter_revisions:
+        typer.echo(
+            f"No source material found for {manifest.title}; no LLM synthesis or export was run.",
+            err=True,
+        )
+        return
 
     course_rev = synthesize_course(
         client=client,

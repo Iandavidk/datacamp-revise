@@ -2,12 +2,74 @@
 from __future__ import annotations
 
 import base64
+import copy
 import os
 from dataclasses import dataclass
 from typing import Iterable, Protocol
 
 
 DEFAULT_MAX_OUTPUT_TOKENS = 32768
+
+
+def _strict_json_schema(schema: dict) -> dict:
+    """Return a provider-safe JSON schema with local refs inlined."""
+    result = copy.deepcopy(schema)
+
+    def resolve_ref(ref: str) -> dict:
+        if not ref.startswith("#/"):
+            raise RuntimeError(
+                "Provider response schemas cannot contain external $ref values"
+            )
+        current: object = result
+        for segment in ref[2:].split("/"):
+            segment = segment.replace("~1", "/").replace("~0", "~")
+            if not isinstance(current, dict) or segment not in current:
+                raise RuntimeError(
+                    f"Provider response schema contains unresolved $ref: {ref}"
+                )
+            current = current[segment]
+        if not isinstance(current, dict):
+            raise RuntimeError(
+                f"Provider response $ref does not target an object: {ref}"
+            )
+        return copy.deepcopy(current)
+
+    def normalize(node: object, ref_stack: frozenset[str] = frozenset()) -> object:
+        if isinstance(node, list):
+            return [normalize(item, ref_stack) for item in node]
+        if not isinstance(node, dict):
+            return node
+
+        normalized: dict = {}
+        if "$ref" in node:
+            ref = node["$ref"]
+            if ref in ref_stack:
+                raise RuntimeError(
+                    f"Provider response schema contains recursive $ref: {ref}"
+                )
+            ref_target = resolve_ref(ref)
+            normalized.update(normalize(ref_target, ref_stack | {ref}))
+            for key, value in node.items():
+                if key != "$ref":
+                    normalized[key] = normalize(value, ref_stack)
+        else:
+            for key, value in node.items():
+                if key not in {"$defs", "$ref"}:
+                    normalized[key] = normalize(value, ref_stack)
+
+        if normalized.get("type") == "object":
+            normalized.setdefault("additionalProperties", False)
+            properties = normalized.get("properties")
+            if isinstance(properties, dict):
+                normalized["properties"] = normalize(properties)
+
+        return normalized
+
+    normalized = normalize(result)
+    if not isinstance(normalized, dict):
+        raise RuntimeError("Provider response schema must be a JSON object")
+    normalized.pop("$defs", None)
+    return normalized
 
 
 @dataclass(frozen=True)
@@ -99,7 +161,7 @@ class GeminiProvider:
             "max_output_tokens": max_tokens,
         }
         if response_schema is not None:
-            config["response_schema"] = response_schema
+            config["response_json_schema"] = _strict_json_schema(response_schema)
 
         response = self._client.models.generate_content(
             model=model,
@@ -255,7 +317,7 @@ class AnthropicProvider:
                         "output_config": {
                             "format": {
                                 "type": "json_schema",
-                                "schema": response_schema,
+                                "schema": _strict_json_schema(response_schema),
                             }
                         }
                     }

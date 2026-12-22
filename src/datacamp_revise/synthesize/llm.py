@@ -16,6 +16,18 @@ from datacamp_revise.synthesize.providers import (
 )
 
 
+def chapter_bundle_has_source_content(bundle: ChapterBundle) -> bool:
+    """Return whether a chapter bundle contains usable slide or transcript text."""
+    if any(slide.text.strip() for slide in bundle.slides if slide.text):
+        return True
+    return any(
+        segment.text.strip()
+        for transcript in bundle.transcripts
+        for segment in transcript.segments
+        if segment.text
+    )
+
+
 def _format_transcripts(bundle: ChapterBundle) -> str:
     """Handle format transcripts.
 
@@ -91,7 +103,10 @@ def _retry_synthesis(exc: BaseException) -> bool:
     """Retry transient/provider failures, but not an output truncation."""
     return not (
         isinstance(exc, RuntimeError)
-        and "stopped because max_tokens was reached" in str(exc)
+        and (
+            "stopped because max_tokens was reached" in str(exc)
+            or "has no slide or transcript source text" in str(exc)
+        )
     )
 
 
@@ -162,6 +177,7 @@ TRANSCRIPTS:
     stop=stop_after_attempt(3),
     wait=wait_exponential(multiplier=1, min=2, max=20),
     retry=retry_if_exception(_retry_synthesis),
+    reraise=True,
 )
 def synthesize_chapter(
     client: TextProvider,
@@ -185,7 +201,15 @@ def synthesize_chapter(
 
     Returns:
         ChapterRevision: The operation result.
+
+    Raises:
+        RuntimeError: If the bundle contains no usable source text.
     """
+    if not chapter_bundle_has_source_content(bundle):
+        raise RuntimeError(
+            f"Chapter {bundle.chapter_number} has no slide or transcript source text"
+        )
+
     if cache_path.exists():
         return ChapterRevision.model_validate_json(cache_path.read_text(encoding="utf-8"))
 
