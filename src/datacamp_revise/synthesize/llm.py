@@ -30,6 +30,59 @@ def _require_response_text(response: object, revision_type: str) -> str:
     return text
 
 
+def _build_chapter_prompt(
+    course_title: str,
+    course_code: int,
+    bundle: ChapterBundle,
+) -> str:
+    return f"""
+You are creating a complete, exam-grade study guide for DataCamp course "{course_title}"
+(code {course_code}), Chapter {bundle.chapter_number}: "{bundle.chapter_title}".
+
+Use BOTH the slide deck and video transcripts. Integrate their explanations into one
+coherent chapter of approximately 20-30 printed pages (roughly 8,000-12,000 words).
+Do not produce a short revision summary. Build the guide from the supplied material so
+a student can study this chapter comprehensively without needing to rewatch the videos
+or open the slides.
+
+Required structure for study_guide_markdown:
+1. Chapter learning objectives and a short chapter roadmap.
+2. A detailed explanation of every major concept, concept-by-concept.
+3. Clear definitions, notation, terminology, and intuitive explanations.
+4. How the concepts relate to one another and a chapter mental model.
+5. Step-by-step walkthroughs and worked examples from or grounded in the sources.
+6. Runnable, self-contained Python/code examples where applicable.
+7. Tables, comparisons, decision rules, and "when to use" guidance.
+8. Common mistakes, misconceptions, edge cases, and troubleshooting.
+9. A chapter recap, active-recall questions, and a final exam/self-study checklist.
+
+Source and evidence rules:
+- Treat slide text as the source of truth for spelling, package names, module paths,
+  CLI commands, formulas, and exact examples.
+- Use transcripts for additional explanations, motivation, and step-by-step narration.
+- Cite sources inline using slide page numbers and video exercise/timestamps, for example
+  "[Slide 7]" or "[Video 3 at 02:15]".
+- Do not invent facts, datasets, APIs, commands, or examples not supported by the supplied
+  sources. Clearly label any useful generalization or practice exercise as "Instructor-added".
+- Prefer depth and specificity over repetition. If the supplied material is short, cover
+  it thoroughly; do not pad with unrelated material.
+
+Continue filling the structured fields as well:
+- mental_model_summary: concise synthesis of the chapter's central mental model.
+- key_concepts: the important concepts to remember.
+- common_pitfalls: frequent mistakes and misconceptions.
+- code_examples: runnable examples grounded in the sources.
+- active_recall_qa: substantial question/answer pairs for spaced practice.
+- flashcards: concise Anki cards.
+
+SLIDES TEXT:
+{_format_slides_text(bundle)}
+
+TRANSCRIPTS:
+{_format_transcripts(bundle)}
+""".strip()
+
+
 @retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=2, max=20))
 def synthesize_chapter(
     client: TextProvider,
@@ -43,23 +96,7 @@ def synthesize_chapter(
     if cache_path.exists():
         return ChapterRevision.model_validate_json(cache_path.read_text(encoding="utf-8"))
 
-    prompt = f"""
-You are creating exam-grade revision materials for DataCamp course "{course_title}" (code {course_code}),
-Chapter {bundle.chapter_number}: "{bundle.chapter_title}".
-
-Combine the slide deck and video transcripts into structured JSON matching the schema.
-Rules:
-1. Treat slides as the source of truth for spelling, package names, module paths, and CLI commands.
-2. Include runnable, self-contained Python code examples where applicable (mark any environment-specific
-   setup clearly so notebooks remain executable).
-3. Create concise Anki flashcards and active-recall Q&A pairs.
-
-SLIDES TEXT:
-{_format_slides_text(bundle)}
-
-TRANSCRIPTS:
-{_format_transcripts(bundle)}
-""".strip()
+    prompt = _build_chapter_prompt(course_title, course_code, bundle)
 
     contents: list[ImageInput] = []
     vision_attached = 0

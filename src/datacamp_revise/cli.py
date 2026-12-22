@@ -112,7 +112,7 @@ def run(
             course_title=manifest.title,
             course_code=manifest.course_code,
             bundle=bundle,
-            cache_path=course_data / "synthesized" / f"chapter_{ch_num:02d}.json",
+            cache_path=course_data / "synthesized" / f"chapter_{ch_num:02d}_study_guide_v2.json",
         )
         chapter_revisions.append(rev)
 
@@ -122,7 +122,7 @@ def run(
         course_title=manifest.title,
         course_code=manifest.course_code,
         chapters=chapter_revisions,
-        cache_path=course_data / "synthesized" / "course_summary.json",
+        cache_path=course_data / "synthesized" / "course_summary_study_guide_v2.json",
     )
 
     # 4. Export Markdown, Anki CSV, and runnable Jupyter notebooks

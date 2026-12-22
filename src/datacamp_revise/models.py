@@ -76,6 +76,7 @@ class ActiveRecallQa(BaseModel):
 class ChapterRevision(BaseModel):
     chapter_number: int
     chapter_title: str
+    study_guide_markdown: str = ""
     mental_model_summary: str
     key_concepts: list[str]
     common_pitfalls: list[str]

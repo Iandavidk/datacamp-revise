@@ -1,7 +1,8 @@
 import unittest
 from unittest import mock
 
-from datacamp_revise.synthesize.llm import _require_response_text
+from datacamp_revise.models import ChapterBundle
+from datacamp_revise.synthesize.llm import _build_chapter_prompt, _require_response_text
 from datacamp_revise.synthesize.providers import create_text_provider
 
 
@@ -34,6 +35,22 @@ class ResponseTextTests(unittest.TestCase):
             _require_response_text('{"chapter_number": 1}', "Chapter"),
             '{"chapter_number": 1}',
         )
+
+
+class ChapterPromptTests(unittest.TestCase):
+    def test_prompts_for_complete_long_form_integrated_study_guide(self):
+        bundle = ChapterBundle(
+            chapter_number=2,
+            chapter_title="Testing",
+        )
+
+        prompt = _build_chapter_prompt("Test Course", 123, bundle)
+
+        self.assertIn("20-30 printed pages", prompt)
+        self.assertIn("8,000-12,000 words", prompt)
+        self.assertIn("slide deck and video transcripts", prompt)
+        self.assertIn("study_guide_markdown", prompt)
+        self.assertIn("Do not invent", prompt)
 
 
 class ProviderFactoryTests(unittest.TestCase):

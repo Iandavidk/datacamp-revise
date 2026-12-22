@@ -24,31 +24,35 @@ def write_markdown_and_anki(course: CourseRevision, out_dir: Path) -> None:
     anki_rows: list[list[str]] = []
 
     for ch in course.chapters:
-        ch_lines = [
-            f"# Chapter {ch.chapter_number}: {ch.chapter_title}",
-            "",
-            "## Mental Model",
-            ch.mental_model_summary,
-            "",
-            "## Key Concepts",
-            *[f"- {k}" for k in ch.key_concepts],
-            "",
-            "## Common Pitfalls",
-            *[f"- {p}" for p in ch.common_pitfalls],
-            "",
-            "## Code & Commands",
-        ]
-        for ex in ch.code_examples:
+        ch_lines = [f"# Chapter {ch.chapter_number}: {ch.chapter_title}", ""]
+        if ch.study_guide_markdown.strip():
+            ch_lines.append(ch.study_guide_markdown.strip())
+        else:
             ch_lines.extend(
                 [
-                    f"### {ex.title} ({ex.source_ref})",
-                    ex.explanation,
-                    "```python",
-                    ex.code,
-                    "```",
+                    "## Mental Model",
+                    ch.mental_model_summary,
+                    "",
+                    "## Key Concepts",
+                    *[f"- {k}" for k in ch.key_concepts],
+                    "",
+                    "## Common Pitfalls",
+                    *[f"- {p}" for p in ch.common_pitfalls],
+                    "",
+                    "## Code & Commands",
                 ]
             )
-        ch_lines.extend(["", "## Active Recall Q&A"])
+            for ex in ch.code_examples:
+                ch_lines.extend(
+                    [
+                        f"### {ex.title} ({ex.source_ref})",
+                        ex.explanation,
+                        "```python",
+                        ex.code,
+                        "```",
+                    ]
+                )
+        ch_lines.extend(["", "## Structured Active Recall"])
         for qa in ch.active_recall_qa:
             ch_lines.append(f"- **Q:** {qa.q}\n  - **A:** {qa.a}")
 

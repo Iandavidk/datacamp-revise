@@ -12,7 +12,7 @@ DataCamp Revise is a local-first course study pipeline. It combines a course out
 
 The pipeline generates three kinds of output:
 
-- A **revision guide** with mental models, key concepts, pitfalls, code examples, and active recall questions.
+- A **complete chapter study guide** that integrates slide decks and video transcripts into an approximately 20-30 page, 8,000-12,000-word chapter guide with mental models, worked examples, pitfalls, and active recall questions.
 - A **runnable Jupyter notebook** for every chapter.
 - An **Anki CSV** containing concise flashcards with course and chapter tags.
 
