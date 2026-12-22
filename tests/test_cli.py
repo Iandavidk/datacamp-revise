@@ -9,6 +9,20 @@ import typer
 from datacamp_revise.cli import _option_value, batch
 
 
+class SourceLayoutTests(unittest.TestCase):
+    def test_duplicate_top_level_modules_are_not_committed(self):
+        src_dir = Path(__file__).resolve().parents[1] / "src"
+        duplicate_dirs = {
+            name
+            for name in ("ingest", "export", "synthesize")
+            if (src_dir / name).is_dir()
+        }
+        self.assertFalse(
+            duplicate_dirs,
+            f"Stale duplicate module directories remain: {sorted(duplicate_dirs)}",
+        )
+
+
 class CliBatchTests(unittest.TestCase):
     def test_option_value_replaces_typer_defaults(self):
         default = Path("config/pipeline.yaml")
