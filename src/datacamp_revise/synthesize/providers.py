@@ -236,14 +236,31 @@ class AnthropicProvider:
             },
             json={
                 "model": model,
-                "max_tokens": 4096,
+                "max_tokens": 16384,
                 "temperature": temperature,
                 "messages": [{"role": "user", "content": content}],
+                **(
+                    {
+                        "output_config": {
+                            "format": {
+                                "type": "json_schema",
+                                "schema": response_schema,
+                            }
+                        }
+                    }
+                    if response_schema is not None
+                    else {}
+                ),
             },
             timeout=120,
         )
         response.raise_for_status()
-        blocks = response.json().get("content", [])
+        response_data = response.json()
+        if response_data.get("stop_reason") == "max_tokens":
+            raise RuntimeError(
+                "Anthropic provider stopped because max_tokens was reached"
+            )
+        blocks = response_data.get("content", [])
         text = "".join(
             block.get("text", "")
             for block in blocks

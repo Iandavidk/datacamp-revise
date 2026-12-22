@@ -56,6 +56,17 @@ class ResponseTextTests(unittest.TestCase):
             '{"chapter_number": 1}',
         )
 
+    def test_extracts_json_from_markdown_fence(self):
+        """Execute test extracts fenced JSON.
+        """
+        self.assertEqual(
+            _require_response_text(
+                '```json\n{"chapter_number": 1}\n```',
+                "Chapter",
+            ),
+            '{"chapter_number": 1}',
+        )
+
 
 class ChapterPromptTests(unittest.TestCase):
     """The chapter prompt tests type."""
@@ -165,6 +176,36 @@ class ProviderFactoryTests(unittest.TestCase):
                 "KIMI_API_KEY or MOONSHOT_API_KEY",
             ):
                 create_text_provider("kimi")
+
+    def test_anthropic_requests_large_structured_output(self):
+        """Anthropic requests enough tokens and sends the JSON schema."""
+        provider = create_text_provider("anthropic", api_key="test-key")
+        schema = {"type": "object", "properties": {"answer": {"type": "string"}}}
+
+        response = mock.Mock()
+        response.raise_for_status.return_value = None
+        response.json.return_value = {
+            "stop_reason": "end_turn",
+            "content": [{"type": "text", "text": '{"answer":"ok"}'}],
+        }
+
+        with mock.patch(
+            "httpx.post",
+            return_value=response,
+        ) as post_mock:
+            text = provider.generate_text(
+                model="claude-test",
+                prompt="Answer",
+                response_schema=schema,
+            )
+
+        self.assertEqual(text, '{"answer":"ok"}')
+        payload = post_mock.call_args.kwargs["json"]
+        self.assertEqual(payload["max_tokens"], 16384)
+        self.assertEqual(
+            payload["output_config"]["format"]["schema"],
+            schema,
+        )
 
 
 if __name__ == "__main__":

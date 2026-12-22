@@ -61,7 +61,26 @@ def _require_response_text(response: object, revision_type: str) -> str:
     text = response if isinstance(response, str) else getattr(response, "text", None)
     if not isinstance(text, str) or not text.strip():
         raise RuntimeError(f"{revision_type} synthesis returned no text")
-    return text
+    text = text.strip()
+    if text.startswith("```"):
+        lines = text.splitlines()
+        if lines and lines[0].strip().startswith("```"):
+            lines = lines[1:]
+        if lines and lines[-1].strip() == "```":
+            lines = lines[:-1]
+        text = "\n".join(lines).strip()
+    if text.startswith("{") or text.startswith("["):
+        return text
+    object_start = text.find("{")
+    array_start = text.find("[")
+    starts = [position for position in (object_start, array_start) if position >= 0]
+    if not starts:
+        raise RuntimeError(f"{revision_type} synthesis returned invalid JSON text")
+    start = min(starts)
+    end = text.rfind("}" if text[start] == "{" else "]")
+    if end <= start:
+        raise RuntimeError(f"{revision_type} synthesis returned invalid JSON text")
+    return text[start : end + 1]
 
 
 def _build_chapter_prompt(
