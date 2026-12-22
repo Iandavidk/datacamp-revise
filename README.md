@@ -4,7 +4,7 @@
 
 [![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Google Gemini](https://img.shields.io/badge/Google-Gemini-4285F4?logo=google&logoColor=white)](https://ai.google.dev/)
-[![License](https://img.shields.io/badge/License-TBD-lightgrey)](#license)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](License)
 
 ## Why DataCamp Revise?
 
@@ -357,4 +357,4 @@ Rerun with `--no-headless` to inspect the live browser state. No changes to the 
 
 ## License
 
-License information has not been added to this repository. Add a `LICENSE` file and update this section before distributing the project or generated course material.
+This project is licensed under the [MIT License](License).
