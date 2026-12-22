@@ -96,6 +96,12 @@ class ChapterRevision(BaseModel):
     flashcards: list[Flashcard]
 
 
+class CourseSummary(BaseModel):
+    """LLM response model for course-level synthesis."""
+    executive_summary: str
+    cheatsheet_markdown: str
+
+
 class CourseRevision(BaseModel):
     """The course revision pydantic data model."""
     course_title: str

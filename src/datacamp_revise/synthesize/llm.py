@@ -3,7 +3,12 @@ from __future__ import annotations
 import json
 from pathlib import Path
 from tenacity import retry, stop_after_attempt, wait_exponential
-from datacamp_revise.models import ChapterBundle, ChapterRevision, CourseRevision
+from datacamp_revise.models import (
+    ChapterBundle,
+    ChapterRevision,
+    CourseRevision,
+    CourseSummary,
+)
 from datacamp_revise.synthesize.providers import ImageInput, TextProvider
 
 
@@ -221,15 +226,21 @@ CHAPTER SUMMARIES:
         model=model,
         prompt=prompt
         + "\n\nReturn only valid JSON matching this JSON Schema:\n"
-        + json.dumps(CourseRevision.model_json_schema()),
+        + json.dumps(CourseSummary.model_json_schema()),
         temperature=0.2,
-        response_schema=CourseRevision.model_json_schema(),
+        response_schema=CourseSummary.model_json_schema(),
     )
 
-    course_rev = CourseRevision.model_validate_json(
+    course_summary = CourseSummary.model_validate_json(
         _require_response_text(response_text, "Course")
     )
-    course_rev.chapters = chapters
+    course_rev = CourseRevision(
+        course_title=course_title,
+        course_code=course_code,
+        executive_summary=course_summary.executive_summary,
+        cheatsheet_markdown=course_summary.cheatsheet_markdown,
+        chapters=chapters,
+    )
     cache_path.parent.mkdir(parents=True, exist_ok=True)
     cache_path.write_text(course_rev.model_dump_json(indent=2), encoding="utf-8")
     return course_rev

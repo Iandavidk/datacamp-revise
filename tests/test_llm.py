@@ -1,9 +1,16 @@
 """Test llm functionality."""
+import json
 import unittest
+import tempfile
+from pathlib import Path
 from unittest import mock
 
-from datacamp_revise.models import ChapterBundle
-from datacamp_revise.synthesize.llm import _build_chapter_prompt, _require_response_text
+from datacamp_revise.models import ChapterBundle, ChapterRevision
+from datacamp_revise.synthesize.llm import (
+    _build_chapter_prompt,
+    _require_response_text,
+    synthesize_course,
+)
 from datacamp_revise.synthesize.providers import create_text_provider
 
 
@@ -67,6 +74,49 @@ class ChapterPromptTests(unittest.TestCase):
         self.assertIn("slide deck and video transcripts", prompt)
         self.assertIn("study_guide_markdown", prompt)
         self.assertIn("Do not invent", prompt)
+
+
+class CourseSynthesisTests(unittest.TestCase):
+    """Tests for the reduce-step response contract."""
+
+    def test_reduce_schema_excludes_chapters_and_keeps_them_local(self):
+        chapter = ChapterRevision(
+            chapter_number=1,
+            chapter_title="Basics",
+            study_guide_markdown="Full chapter guide",
+            mental_model_summary="Central model",
+            key_concepts=["Concept"],
+            common_pitfalls=["Pitfall"],
+            code_examples=[],
+            active_recall_qa=[],
+            flashcards=[],
+        )
+
+        class Provider:
+            def __init__(self):
+                self.kwargs = None
+
+            def generate_text(self, **kwargs):
+                self.kwargs = kwargs
+                return '{"executive_summary":"Summary","cheatsheet_markdown":"Cheatsheet"}'
+
+        provider = Provider()
+        with tempfile.TemporaryDirectory() as tmp:
+            result = synthesize_course(
+                client=provider,
+                model="reduce-model",
+                course_title="Test Course",
+                course_code=123,
+                chapters=[chapter],
+                cache_path=Path(tmp) / "course.json",
+            )
+
+        schema = provider.kwargs["response_schema"]
+        self.assertNotIn("chapters", schema["properties"])
+        self.assertNotIn("chapter_number", json.dumps(schema))
+        self.assertEqual(result.chapters, [chapter])
+        self.assertEqual(result.executive_summary, "Summary")
+        self.assertEqual(result.cheatsheet_markdown, "Cheatsheet")
 
 
 class ProviderFactoryTests(unittest.TestCase):
