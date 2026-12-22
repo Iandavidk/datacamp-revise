@@ -1,11 +1,89 @@
 """Video transcript extraction and HTTP navigation helpers."""
 from __future__ import annotations
-import json
 import time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from datacamp_revise.models import ExerciseItem, TranscriptSegment, VideoTranscript
 from datacamp_revise.ingest.outline import normalize_datacamp_url
+
+
+TEXT_PAYLOAD_KEYS = {
+    "text",
+    "caption",
+    "subtitle",
+    "sentence",
+    "utterance",
+    "content",
+    "transcript",
+}
+
+
+def _format_payload_timestamp(value: object) -> str:
+    """Format a numeric payload timestamp as a readable transcript timestamp."""
+    if isinstance(value, str):
+        stripped = value.strip()
+        if stripped:
+            return stripped
+        return ""
+    if isinstance(value, (int, float)):
+        total_seconds = max(0, int(value))
+        hours, remainder = divmod(total_seconds, 3600)
+        minutes, seconds = divmod(remainder, 60)
+        if hours:
+            return f"{hours}:{minutes:02d}:{seconds:02d}"
+        return f"{minutes}:{seconds:02d}"
+    return ""
+
+
+def _extract_payload_segments(payloads: list[object]) -> list[TranscriptSegment]:
+    """Extract usable spoken-text fields from transcript API responses."""
+    segments: list[TranscriptSegment] = []
+    seen: set[str] = set()
+
+    def visit(value: object) -> None:
+        if isinstance(value, list):
+            for item in value:
+                visit(item)
+            return
+        if not isinstance(value, dict):
+            return
+
+        timestamp = ""
+        for key, field_value in value.items():
+            normalized_key = "".join(char for char in str(key).lower() if char.isalnum())
+            if normalized_key in {"start", "starttime", "starttimestamp"}:
+                timestamp = _format_payload_timestamp(field_value)
+                if timestamp:
+                    break
+
+        for key, field_value in value.items():
+            normalized_key = "".join(char for char in str(key).lower() if char.isalnum())
+            if normalized_key not in TEXT_PAYLOAD_KEYS:
+                continue
+            if isinstance(field_value, str):
+                text = " ".join(field_value.split())
+                if len(text) >= 2 and text not in seen:
+                    seen.add(text)
+                    segments.append(
+                        TranscriptSegment(heading="", timestamp=timestamp, text=text)
+                    )
+
+        for field_value in value.values():
+            if isinstance(field_value, (dict, list)):
+                visit(field_value)
+
+    for payload in payloads:
+        visit(payload)
+    return segments
+
+
+def _is_usable_cached_transcript(transcript: VideoTranscript) -> bool:
+    """Reject legacy cache entries that stored raw/fallback transcript JSON."""
+    return bool(transcript.segments) and all(
+        segment.heading != "Raw XHR Transcript"
+        and len(segment.text.strip()) >= 2
+        for segment in transcript.segments
+    )
 
 
 def is_login_redirect(url: str) -> bool:
@@ -57,9 +135,13 @@ def fetch_video_transcript(
         VideoTranscript | None: The operation result.
     """
     if cache_path.exists():
-        return VideoTranscript.model_validate_json(cache_path.read_text(encoding="utf-8"))
+        transcript = VideoTranscript.model_validate_json(
+            cache_path.read_text(encoding="utf-8")
+        )
+        if _is_usable_cached_transcript(transcript):
+            return transcript
 
-    captured_payloads: list[dict] = []
+    captured_payloads: list[object] = []
     segments: list[TranscriptSegment] = []
     public_url = normalize_datacamp_url(item.url)
 
@@ -102,16 +184,15 @@ def fetch_video_transcript(
 
         raw_segments = page.evaluate("""() => {
                 const results = [];
-                const panel = document.querySelector('[class*="transcript"], [data-testid*="transcript"]')
-                    || document.querySelector('[role="tabpanel"]')
-                    || document.body;
+                const panel = document.querySelector('[class*="transcript"], [data-testid*="transcript"]');
+                if (!panel) return results;
                 const blocks = panel.querySelectorAll('[class*="segment"], [class*="transcript-item"], li');
                 for (const el of blocks) {
                     const txt = (el.innerText || '').trim();
                     if (!txt) continue;
                     const timeMatch = txt.match(/\\b\\d{1,2}:\\d{2}\\s*-\\s*\\d{1,2}:\\d{2}\\b/);
                     const lines = txt.split('\\n').map(s => s.trim()).filter(Boolean);
-                    if (timeMatch || lines.length >= 2) {
+                    if (timeMatch || (lines.length >= 2 && txt.length >= 20)) {
                         results.push({
                             heading: lines[0] || '',
                             timestamp: timeMatch ? timeMatch[0] : '',
@@ -127,7 +208,7 @@ def fetch_video_transcript(
         segments.append(TranscriptSegment(**seg))
 
     if not segments and captured_payloads:
-        segments.append(TranscriptSegment(heading="Raw XHR Transcript", timestamp="", text=json.dumps(captured_payloads)[:15000]))
+        segments.extend(_extract_payload_segments(captured_payloads))
     if not segments:
         return None
 

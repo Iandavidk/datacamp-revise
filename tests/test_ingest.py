@@ -6,6 +6,7 @@ from datacamp_revise.ingest.outline import (
     normalize_datacamp_url,
 )
 from datacamp_revise.ingest.transcripts import (
+    _extract_payload_segments,
     is_login_redirect,
     should_skip_http_status,
 )
@@ -72,6 +73,36 @@ class IngestUrlTests(unittest.TestCase):
         self.assertTrue(should_skip_http_status(404))
         self.assertFalse(should_skip_http_status(200))
         self.assertFalse(should_skip_http_status(None))
+
+    def test_extracts_only_speech_text_from_payload(self):
+        payload = [
+            {
+                "startTime": 65,
+                "text": "  This is the transcript. ",
+                "speakerId": "speaker-123",
+            },
+            {"caption": "A second caption"},
+        ]
+
+        segments = _extract_payload_segments(payload)
+
+        self.assertEqual(len(segments), 2)
+        self.assertEqual(segments[0].timestamp, "1:05")
+        self.assertEqual(segments[0].text, "This is the transcript.")
+        self.assertEqual(segments[1].text, "A second caption")
+
+    def test_payload_extraction_ignores_ids_and_short_values(self):
+        payload = {
+            "id": "speaker-123",
+            "cues": [
+                {"text": "x", "start": 12},
+                {"text": "Useful spoken content", "start": 13},
+            ],
+        }
+
+        segments = _extract_payload_segments([payload])
+
+        self.assertEqual([segment.text for segment in segments], ["Useful spoken content"])
 
 
 if __name__ == "__main__":
