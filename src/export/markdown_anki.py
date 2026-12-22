@@ -1,3 +1,4 @@
+"""Markdown revision-guide and Anki CSV export utilities."""
 from __future__ import annotations
 import csv
 from pathlib import Path
@@ -5,6 +6,15 @@ from datacamp_revise.models import CourseRevision
 
 
 def write_markdown_and_anki(course: CourseRevision, out_dir: Path) -> None:
+    """Execute write markdown and anki.
+
+    Args:
+        course (CourseRevision): Description of course.
+        out_dir (Path): Description of out dir.
+
+    Returns:
+        None: The operation result.
+    """
     out_dir.mkdir(parents=True, exist_ok=True)
     chapters_dir = out_dir / "chapters"
     chapters_dir.mkdir(parents=True, exist_ok=True)

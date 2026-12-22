@@ -1,3 +1,4 @@
+"""Video transcript extraction and HTTP navigation helpers."""
 from __future__ import annotations
 import json
 import time
@@ -8,6 +9,14 @@ from datacamp_revise.ingest.outline import normalize_datacamp_url
 
 
 def is_login_redirect(url: str) -> bool:
+    """Execute is login redirect.
+
+    Args:
+        url (str): Description of url.
+
+    Returns:
+        bool: The operation result.
+    """
     lowered = url.lower()
     return (
         "app.datacamp.com/login" in lowered
@@ -17,6 +26,14 @@ def is_login_redirect(url: str) -> bool:
 
 
 def should_skip_http_status(status: int | None) -> bool:
+    """Execute should skip http status.
+
+    Args:
+        status (int | None): Description of status.
+
+    Returns:
+        bool: The operation result.
+    """
     return status is not None and status >= 400
 
 
@@ -27,6 +44,18 @@ def fetch_video_transcript(
     headless: bool = True,
     polite_delay_sec: float = 1.5,
 ) -> VideoTranscript | None:
+    """Execute fetch video transcript.
+
+    Args:
+        item (ExerciseItem): Description of item.
+        cache_path (Path): Description of cache path.
+        storage_state (str | None): Description of storage state.
+        headless (bool): Description of headless.
+        polite_delay_sec (float): Description of polite delay sec.
+
+    Returns:
+        VideoTranscript | None: The operation result.
+    """
     if cache_path.exists():
         return VideoTranscript.model_validate_json(cache_path.read_text(encoding="utf-8"))
 
@@ -40,6 +69,11 @@ def fetch_video_transcript(
         page = context.new_page()
 
         def handle_response(response):
+            """Execute handle response.
+
+            Args:
+                response (object): Description of response.
+            """
             url = response.url.lower()
             if "transcript" in url and response.status == 200:
                 try:

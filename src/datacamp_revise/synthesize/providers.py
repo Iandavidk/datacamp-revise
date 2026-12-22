@@ -1,3 +1,4 @@
+"""Text-generation provider adapters for supported AI services."""
 from __future__ import annotations
 
 import base64
@@ -8,11 +9,13 @@ from typing import Iterable, Protocol
 
 @dataclass(frozen=True)
 class ImageInput:
+    """The image input type."""
     data: bytes
     mime_type: str = "image/png"
 
 
 class TextProvider(Protocol):
+    """The text provider type."""
     def generate_text(
         self,
         *,
@@ -21,11 +24,30 @@ class TextProvider(Protocol):
         images: Iterable[ImageInput] = (),
         temperature: float = 0.2,
         response_schema: dict | None = None,
-    ) -> str: ...
+    ) -> str:
+        """Generate text from a prompt and optional image inputs.
+
+        Args:
+            model: Provider-specific model identifier.
+            prompt: Text prompt sent to the provider.
+            images: Optional image inputs for vision-capable models.
+            temperature: Sampling temperature.
+            response_schema: Optional JSON response schema.
+
+        Returns:
+            The provider-generated text response.
+        """
+        ...
 
 
 class GeminiProvider:
+    """The gemini provider type."""
     def __init__(self, api_key: str):
+        """Handle init.
+
+        Args:
+            api_key (str): Description of api key.
+        """
         from google import genai
 
         self._client = genai.Client(api_key=api_key)
@@ -39,6 +61,21 @@ class GeminiProvider:
         temperature: float = 0.2,
         response_schema: dict | None = None,
     ) -> str:
+        """Execute generate text.
+
+        Args:
+            model (str): Description of model.
+            prompt (str): Description of prompt.
+            images (Iterable[ImageInput]): Description of images.
+            temperature (float): Description of temperature.
+            response_schema (dict | None): Description of response schema.
+
+        Returns:
+            str: The operation result.
+
+        Raises:
+            RuntimeError: If the operation cannot be completed.
+        """
         contents: list[object] = [prompt]
         for image in images:
             contents.append(
@@ -69,7 +106,17 @@ class GeminiProvider:
 
 
 class OpenAICompatibleProvider:
+    """The open a i compatible provider type."""
     def __init__(self, api_key: str, base_url: str | None = None):
+        """Handle init.
+
+        Args:
+            api_key (str): Description of api key.
+            base_url (str | None): Description of base url.
+
+        Raises:
+            RuntimeError: If the operation cannot be completed.
+        """
         try:
             from openai import OpenAI
         except ImportError as exc:
@@ -91,6 +138,21 @@ class OpenAICompatibleProvider:
         temperature: float = 0.2,
         response_schema: dict | None = None,
     ) -> str:
+        """Execute generate text.
+
+        Args:
+            model (str): Description of model.
+            prompt (str): Description of prompt.
+            images (Iterable[ImageInput]): Description of images.
+            temperature (float): Description of temperature.
+            response_schema (dict | None): Description of response schema.
+
+        Returns:
+            str: The operation result.
+
+        Raises:
+            RuntimeError: If the operation cannot be completed.
+        """
         content: list[dict] = [{"type": "text", "text": prompt}]
         for image in images:
             encoded = base64.b64encode(image.data).decode("ascii")
@@ -114,7 +176,14 @@ class OpenAICompatibleProvider:
 
 
 class AnthropicProvider:
+    """The anthropic provider type."""
     def __init__(self, api_key: str, base_url: str = "https://api.anthropic.com"):
+        """Handle init.
+
+        Args:
+            api_key (str): Description of api key.
+            base_url (str): Description of base url.
+        """
         self.api_key = api_key
         self.base_url = base_url.rstrip("/")
 
@@ -127,6 +196,21 @@ class AnthropicProvider:
         temperature: float = 0.2,
         response_schema: dict | None = None,
     ) -> str:
+        """Execute generate text.
+
+        Args:
+            model (str): Description of model.
+            prompt (str): Description of prompt.
+            images (Iterable[ImageInput]): Description of images.
+            temperature (float): Description of temperature.
+            response_schema (dict | None): Description of response schema.
+
+        Returns:
+            str: The operation result.
+
+        Raises:
+            RuntimeError: If the operation cannot be completed.
+        """
         import httpx
 
         content: list[dict] = []
@@ -171,6 +255,14 @@ class AnthropicProvider:
 
 
 def _first_env(*names: str) -> str | None:
+    """Handle first env.
+
+    Args:
+        names (str): Description of names.
+
+    Returns:
+        str | None: The operation result.
+    """
     for name in names:
         value = os.getenv(name)
         if value:
@@ -184,6 +276,19 @@ def create_text_provider(
     api_key: str | None = None,
     base_url: str | None = None,
 ) -> TextProvider:
+    """Execute create text provider.
+
+    Args:
+        provider (str): Description of provider.
+        api_key (str | None): Description of api key.
+        base_url (str | None): Description of base url.
+
+    Returns:
+        TextProvider: The operation result.
+
+    Raises:
+        RuntimeError: If the operation cannot be completed.
+    """
     provider = provider.strip().lower().replace("-", "_").replace(" ", "_")
     aliases = {
         "google": "gemini",

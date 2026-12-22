@@ -1,3 +1,4 @@
+"""Chapter slide PDF download and page parsing utilities."""
 from __future__ import annotations
 from pathlib import Path
 import httpx
@@ -14,6 +15,19 @@ def download_and_parse_chapter_slides(
     min_text_chars: int = 40,
     render_dpi: int = 150,
 ) -> tuple[Path | None, list[SlidePage]]:
+    """Execute download and parse chapter slides.
+
+    Args:
+        manifest (CourseManifest): Description of manifest.
+        chapter_number (int): Description of chapter number.
+        pdf_out_path (Path): Description of pdf out path.
+        images_dir (Path): Description of images dir.
+        min_text_chars (int): Description of min text chars.
+        render_dpi (int): Description of render dpi.
+
+    Returns:
+        tuple[Path | None, list[SlidePage]]: The operation result.
+    """
     url = manifest.slide_pdf_template.format(course_code=manifest.course_code, chapter=chapter_number)
 
     if not pdf_out_path.exists():

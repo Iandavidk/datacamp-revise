@@ -1,3 +1,4 @@
+"""Command-line interface for the DataCamp revision pipeline."""
 from __future__ import annotations
 import json
 from dotenv import load_dotenv
@@ -19,10 +20,26 @@ app = typer.Typer(help="DataCamp revision pipeline: transcripts + slides -> LLM 
 
 
 def load_manifest(path: Path) -> CourseManifest:
+    """Execute load manifest.
+
+    Args:
+        path (Path): Description of path.
+
+    Returns:
+        CourseManifest: The operation result.
+    """
     return CourseManifest.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
 
 
 def load_pipeline_cfg(path: Path) -> dict:
+    """Execute load pipeline cfg.
+
+    Args:
+        path (Path): Description of path.
+
+    Returns:
+        dict: The operation result.
+    """
     return yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else {}
 
 
@@ -37,6 +54,18 @@ def run(
     map_model: str | None = typer.Option(None, "--map-model"),
     reduce_model: str | None = typer.Option(None, "--reduce-model"),
 ):
+    """Execute run.
+
+    Args:
+        manifest_path (Path): Description of manifest path.
+        config_path (Path): Description of config path.
+        data_root (Path): Description of data root.
+        output_root (Path): Description of output root.
+        headless (bool): Description of headless.
+        provider (str | None): Description of provider.
+        map_model (str | None): Description of map model.
+        reduce_model (str | None): Description of reduce model.
+    """
     manifest = load_manifest(manifest_path)
     cfg = load_pipeline_cfg(config_path)
     storage_state = None
@@ -135,6 +164,11 @@ def run(
 def batch(
     manifests_dir: Path = typer.Option(Path("config/courses"), "--manifests-dir"),
 ):
+    """Execute batch.
+
+    Args:
+        manifests_dir (Path): Description of manifests dir.
+    """
     for manifest_file in sorted(manifests_dir.glob("*.yaml")):
         typer.echo(f"=== Running {manifest_file.name} ===")
         run(manifest_path=manifest_file)

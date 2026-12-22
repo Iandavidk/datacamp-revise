@@ -1,3 +1,4 @@
+"""AI synthesis functions for chapter and course revisions."""
 from __future__ import annotations
 import json
 from pathlib import Path
@@ -7,6 +8,14 @@ from datacamp_revise.synthesize.providers import ImageInput, TextProvider
 
 
 def _format_transcripts(bundle: ChapterBundle) -> str:
+    """Handle format transcripts.
+
+    Args:
+        bundle (ChapterBundle): Description of bundle.
+
+    Returns:
+        str: The operation result.
+    """
     chunks: list[str] = []
     for t in bundle.transcripts:
         chunks.append(f"### Video {t.exercise_index}: {t.title} ({t.url})")
@@ -16,6 +25,14 @@ def _format_transcripts(bundle: ChapterBundle) -> str:
 
 
 def _format_slides_text(bundle: ChapterBundle) -> str:
+    """Handle format slides text.
+
+    Args:
+        bundle (ChapterBundle): Description of bundle.
+
+    Returns:
+        str: The operation result.
+    """
     parts: list[str] = []
     for sl in bundle.slides:
         marker = " [VISION_FALLBACK]" if sl.needs_vision else ""
@@ -24,6 +41,18 @@ def _format_slides_text(bundle: ChapterBundle) -> str:
 
 
 def _require_response_text(response: object, revision_type: str) -> str:
+    """Handle require response text.
+
+    Args:
+        response (object): Description of response.
+        revision_type (str): Description of revision type.
+
+    Returns:
+        str: The operation result.
+
+    Raises:
+        RuntimeError: If the operation cannot be completed.
+    """
     text = response if isinstance(response, str) else getattr(response, "text", None)
     if not isinstance(text, str) or not text.strip():
         raise RuntimeError(f"{revision_type} synthesis returned no text")
@@ -35,6 +64,16 @@ def _build_chapter_prompt(
     course_code: int,
     bundle: ChapterBundle,
 ) -> str:
+    """Handle build chapter prompt.
+
+    Args:
+        course_title (str): Description of course title.
+        course_code (int): Description of course code.
+        bundle (ChapterBundle): Description of bundle.
+
+    Returns:
+        str: The operation result.
+    """
     return f"""
 You are creating a complete, exam-grade study guide for DataCamp course "{course_title}"
 (code {course_code}), Chapter {bundle.chapter_number}: "{bundle.chapter_title}".
@@ -93,6 +132,20 @@ def synthesize_chapter(
     cache_path: Path,
     max_vision_slides: int = 8,
 ) -> ChapterRevision:
+    """Execute synthesize chapter.
+
+    Args:
+        client (TextProvider): Description of client.
+        model (str): Description of model.
+        course_title (str): Description of course title.
+        course_code (int): Description of course code.
+        bundle (ChapterBundle): Description of bundle.
+        cache_path (Path): Description of cache path.
+        max_vision_slides (int): Description of max vision slides.
+
+    Returns:
+        ChapterRevision: The operation result.
+    """
     if cache_path.exists():
         return ChapterRevision.model_validate_json(cache_path.read_text(encoding="utf-8"))
 
@@ -133,6 +186,19 @@ def synthesize_course(
     chapters: list[ChapterRevision],
     cache_path: Path,
 ) -> CourseRevision:
+    """Execute synthesize course.
+
+    Args:
+        client (TextProvider): Description of client.
+        model (str): Description of model.
+        course_title (str): Description of course title.
+        course_code (int): Description of course code.
+        chapters (list[ChapterRevision]): Description of chapters.
+        cache_path (Path): Description of cache path.
+
+    Returns:
+        CourseRevision: The operation result.
+    """
     if cache_path.exists():
         return CourseRevision.model_validate_json(cache_path.read_text(encoding="utf-8"))
 

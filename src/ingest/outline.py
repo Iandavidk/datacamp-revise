@@ -1,3 +1,4 @@
+"""Course outline discovery and DataCamp URL utilities."""
 from __future__ import annotations
 import re
 from urllib.parse import parse_qs, urljoin, urlsplit, urlunsplit
@@ -6,10 +7,26 @@ from datacamp_revise.models import CourseManifest, ExerciseItem
 
 
 def slugify(text: str) -> str:
+    """Execute slugify.
+
+    Args:
+        text (str): Description of text.
+
+    Returns:
+        str: The operation result.
+    """
     return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
 
 
 def normalize_datacamp_url(url: str) -> str:
+    """Execute normalize datacamp url.
+
+    Args:
+        url (str): Description of url.
+
+    Returns:
+        str: The operation result.
+    """
     parsed = urlsplit(url)
     hostname = parsed.hostname or ""
     if hostname == "app.datacamp.com" or (
@@ -20,6 +37,14 @@ def normalize_datacamp_url(url: str) -> str:
 
 
 def exercise_index_from_url(url: str) -> int | None:
+    """Execute exercise index from url.
+
+    Args:
+        url (str): Description of url.
+
+    Returns:
+        int | None: The operation result.
+    """
     ex_values = parse_qs(urlsplit(url).query).get("ex", [])
     if not ex_values:
         return None
@@ -34,6 +59,19 @@ def fetch_course_outline(
     storage_state: str | None = None,
     headless: bool = True,
 ) -> list[ExerciseItem]:
+    """Execute fetch course outline.
+
+    Args:
+        manifest (CourseManifest): Description of manifest.
+        storage_state (str | None): Description of storage state.
+        headless (bool): Description of headless.
+
+    Returns:
+        list[ExerciseItem]: The operation result.
+
+    Raises:
+        RuntimeError: If the operation cannot be completed.
+    """
     items: list[ExerciseItem] = []
     public_course_url = normalize_datacamp_url(manifest.course_url)
 

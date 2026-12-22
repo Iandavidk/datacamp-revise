@@ -1,9 +1,11 @@
+"""Pydantic data models for the DataCamp revision pipeline."""
 from __future__ import annotations
 from pathlib import Path
 from pydantic import BaseModel, Field
 
 
 class CourseManifest(BaseModel):
+    """The course manifest pydantic data model."""
     slug: str
     title: str
     course_code: int
@@ -17,6 +19,7 @@ class CourseManifest(BaseModel):
 
 
 class ExerciseItem(BaseModel):
+    """The exercise item pydantic data model."""
     chapter_number: int
     chapter_title: str
     chapter_slug: str
@@ -27,12 +30,14 @@ class ExerciseItem(BaseModel):
 
 
 class TranscriptSegment(BaseModel):
+    """The transcript segment pydantic data model."""
     heading: str = ""
     timestamp: str = ""
     text: str
 
 
 class VideoTranscript(BaseModel):
+    """The video transcript pydantic data model."""
     chapter_number: int
     exercise_index: int
     title: str
@@ -41,6 +46,7 @@ class VideoTranscript(BaseModel):
 
 
 class SlidePage(BaseModel):
+    """The slide page pydantic data model."""
     page_number: int
     text: str = ""
     image_path: str | None = None
@@ -48,6 +54,7 @@ class SlidePage(BaseModel):
 
 
 class ChapterBundle(BaseModel):
+    """The chapter bundle pydantic data model."""
     chapter_number: int
     chapter_title: str
     pdf_path: str | None = None
@@ -56,6 +63,7 @@ class ChapterBundle(BaseModel):
 
 
 class CodeExample(BaseModel):
+    """The code example pydantic data model."""
     title: str
     explanation: str
     code: str
@@ -63,17 +71,20 @@ class CodeExample(BaseModel):
 
 
 class Flashcard(BaseModel):
+    """The flashcard pydantic data model."""
     front: str
     back: str
     tags: list[str] = Field(default_factory=list)
 
 
 class ActiveRecallQa(BaseModel):
+    """The active recall qa pydantic data model."""
     q: str
     a: str
 
 
 class ChapterRevision(BaseModel):
+    """The chapter revision pydantic data model."""
     chapter_number: int
     chapter_title: str
     study_guide_markdown: str = ""
@@ -86,6 +97,7 @@ class ChapterRevision(BaseModel):
 
 
 class CourseRevision(BaseModel):
+    """The course revision pydantic data model."""
     course_title: str
     course_code: int
     executive_summary: str

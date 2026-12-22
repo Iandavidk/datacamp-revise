@@ -331,6 +331,16 @@ Install the project in editable mode:
 python -m pip install -e .
 ```
 
+Run the test suite:
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+Python modules, classes, and functions use Google-style docstrings. Public functions document
+their arguments, return values, and relevant exceptions. Update docstrings when changing a
+public API or behavior.
+
 Run the CLI directly from source:
 
 ```powershell
