@@ -1,2 +1,20 @@
+provider: gemini
 map_model: gemini-3.5-flash-lite
 reduce_model: gemini-3.5-flash-lite
+
+# Examples:
+# provider: openai
+# map_model: gpt-4o-mini
+# reduce_model: gpt-4o-mini
+#
+# provider: anthropic
+# map_model: claude-sonnet-4-20250514
+# reduce_model: claude-sonnet-4-20250514
+#
+# provider: deepseek
+# map_model: deepseek-chat
+# reduce_model: deepseek-chat
+#
+# provider: kimi
+# map_model: moonshot-v1-128k
+# reduce_model: moonshot-v1-128k

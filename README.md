@@ -8,7 +8,7 @@
 
 ## Why DataCamp Revise?
 
-DataCamp Revise is a local-first course study pipeline. It combines a course outline, chapter slide decks, and video transcripts, then uses Gemini to produce exam-ready, consistent study materials.
+DataCamp Revise is a local-first course study pipeline. It combines a course outline, chapter slide decks, and video transcripts, Then uses an AI provider to produce exam-ready, consistent study materials.
 
 The pipeline generates three kinds of output:
 
@@ -39,10 +39,10 @@ DataCamp outline + slide PDFs + video transcripts
 Cached, normalized JSON in data/<course>/
       |
       v
-Gemini chapter synthesis (map)
+AI provider chapter synthesis (map)
       |
       v
-Gemini course synthesis (reduce)
+AI provider course synthesis (reduce)
       |
       v
 Markdown + Anki CSV + Jupyter notebooks
@@ -53,7 +53,7 @@ The pipeline is resilient and resumable:
 - Raw outlines, transcripts, and slide PDFs are cached.
 - Chapter and course responses from Gemini are cached.
 - Existing cached artifacts are reused instead of regenerated.
-- PDF text is extracted directly; low-text pages are rendered and sent to Gemini as vision images.
+- PDF text is extracted directly; low-text pages are rendered and sent to the configured provider as vision images.
 - Chapter synthesis is capped at eight vision slide images per chapter.
 
 ---
@@ -74,8 +74,8 @@ The pipeline is resilient and resumable:
 
 - Windows, macOS, or Linux
 - Python 3.11 or newer
-- A Google Gemini API key
-- Network access for DataCamp course data and Gemini
+- An API key for at least one supported AI provider
+- Network access for DataCamp course data and the selected AI provider
 - Chromium installed through Playwright
 
 ---
@@ -112,7 +112,11 @@ Copy-Item .env.example .env
 Then replace the placeholder values:
 
 ```dotenv
-GEMINI_API_KEY=your-gemini-api-key
+# GEMINI_API_KEY=your-gemini-api-key
+# OPENAI_API_KEY=your-openai-api-key
+# ANTHROPIC_API_KEY=your-anthropic-api-key
+# DEEPSEEK_API_KEY=your-deepseek-api-key
+# KIMI_API_KEY=your-kimi-api-key
 DATACAMP_STORAGE_STATE=data/.auth/datacamp_state.json
 ```
 
@@ -166,10 +170,13 @@ Options:
 | Option | Default | Purpose |
 | --- | --- | --- |
 | `--manifest`, `-m` | Required | Course manifest YAML file |
-| `--config`, `-c` | `config/pipeline.yaml` | Gemini model configuration |
+| `--config`, `-c` | `config/pipeline.yaml` | AI provider and model configuration |
 | `--data-root` | `data` | Raw, parsed, and synthesis cache root |
 | `--output-root` | `output` | Generated artifact root |
 | `--headless` / `--no-headless` | Headless | Controls the Playwright browser |
+| `--provider` | `gemini` | AI provider: Gemini, OpenAI, Anthropic/Claude, DeepSeek, Kimi, or OpenAI-compatible |
+| `--map-model` | Configured/default | Model used for chapter synthesis |
+| `--reduce-model` | Configured/map model | Model used for course synthesis |
 
 ### Process every course manifest
 
@@ -208,16 +215,28 @@ language: en
 
 To add a course, create a new YAML file in `config/courses/` using that structure.
 
-### Gemini models
+### AI provider and models
 
-`config/pipeline.yaml` controls the map and reduce models:
+`config/pipeline.yaml` controls the provider, map model, and reduce model:
 
 ```yaml
+provider: gemini
 map_model: gemini-3.5-flash-lite
 reduce_model: gemini-3.5-flash-lite
 ```
 
 The map model synthesizes each chapter; the reduce model creates the course-wide summary and cheatsheet.
+
+Supported providers and environment variables:
+
+| Provider | `provider` value | API key variable | Default models are supplied by your config |
+| --- | --- | --- | --- |
+| Google Gemini | `gemini` | `GEMINI_API_KEY` or `GOOGLE_API_KEY` | Gemini model name |
+| OpenAI | `openai` | `OPENAI_API_KEY` | OpenAI model name |
+| Anthropic / Claude | `anthropic` or `claude` | `ANTHROPIC_API_KEY` | Anthropic model name |
+| DeepSeek | `deepseek` | `DEEPSEEK_API_KEY` | DeepSeek model name |
+| Kimi / Moonshot | `kimi` or `moonshot` | `KIMI_API_KEY` or `MOONSHOT_API_KEY` | Kimi model name |
+| Custom OpenAI-compatible API | `openai_compatible` | `OPENAI_API_KEY` | Set `base_url` in the YAML config |
 
 ### Optional browser authentication
 

@@ -1,9 +1,9 @@
 from __future__ import annotations
 import json
 from pathlib import Path
-from google import genai
 from tenacity import retry, stop_after_attempt, wait_exponential
 from datacamp_revise.models import ChapterBundle, ChapterRevision, CourseRevision
+from datacamp_revise.synthesize.providers import ImageInput, TextProvider
 
 
 def _format_transcripts(bundle: ChapterBundle) -> str:
@@ -24,7 +24,7 @@ def _format_slides_text(bundle: ChapterBundle) -> str:
 
 
 def _require_response_text(response: object, revision_type: str) -> str:
-    text = getattr(response, "text", None)
+    text = response if isinstance(response, str) else getattr(response, "text", None)
     if not isinstance(text, str) or not text.strip():
         raise RuntimeError(f"{revision_type} synthesis returned no text")
     return text
@@ -32,7 +32,7 @@ def _require_response_text(response: object, revision_type: str) -> str:
 
 @retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=2, max=20))
 def synthesize_chapter(
-    client: genai.Client,
+    client: TextProvider,
     model: str,
     course_title: str,
     course_code: int,
@@ -61,22 +61,26 @@ TRANSCRIPTS:
 {_format_transcripts(bundle)}
 """.strip()
 
-    contents: list = [prompt]
+    contents: list[ImageInput] = []
     vision_attached = 0
     for sl in bundle.slides:
         if sl.needs_vision and sl.image_path and vision_attached < max_vision_slides:
             img_bytes = Path(sl.image_path).read_bytes()
-            contents.append({"inline_data": {"mime_type": "image/png", "data": img_bytes}})
+            contents.append(ImageInput(img_bytes))
             vision_attached += 1
 
-    response = client.models.generate_content(
+    response_text = client.generate_text(
         model=model,
-        contents=contents,
-        config={"response_mime_type": "application/json", "response_schema": ChapterRevision, "temperature": 0.2},
+        prompt=prompt
+        + "\n\nReturn only valid JSON matching this JSON Schema:\n"
+        + json.dumps(ChapterRevision.model_json_schema()),
+        images=contents,
+        temperature=0.2,
+        response_schema=ChapterRevision.model_json_schema(),
     )
 
     revision = ChapterRevision.model_validate_json(
-        _require_response_text(response, "Chapter")
+        _require_response_text(response_text, "Chapter")
     )
     cache_path.parent.mkdir(parents=True, exist_ok=True)
     cache_path.write_text(revision.model_dump_json(indent=2), encoding="utf-8")
@@ -85,7 +89,7 @@ TRANSCRIPTS:
 
 @retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=2, max=20))
 def synthesize_course(
-    client: genai.Client,
+    client: TextProvider,
     model: str,
     course_title: str,
     course_code: int,
@@ -110,14 +114,17 @@ CHAPTER SUMMARIES:
 {json.dumps(compact_chapters, indent=2)}
 """.strip()
 
-    response = client.models.generate_content(
+    response_text = client.generate_text(
         model=model,
-        contents=prompt,
-        config={"response_mime_type": "application/json", "response_schema": CourseRevision, "temperature": 0.2},
+        prompt=prompt
+        + "\n\nReturn only valid JSON matching this JSON Schema:\n"
+        + json.dumps(CourseRevision.model_json_schema()),
+        temperature=0.2,
+        response_schema=CourseRevision.model_json_schema(),
     )
 
     course_rev = CourseRevision.model_validate_json(
-        _require_response_text(response, "Course")
+        _require_response_text(response_text, "Course")
     )
     course_rev.chapters = chapters
     cache_path.parent.mkdir(parents=True, exist_ok=True)

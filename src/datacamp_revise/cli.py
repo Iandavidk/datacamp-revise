@@ -1,11 +1,9 @@
 from __future__ import annotations
-import os
 import json
 from dotenv import load_dotenv
 from pathlib import Path
 import typer
 import yaml
-from google import genai
 from datacamp_revise.export.markdown_anki import write_markdown_and_anki
 from datacamp_revise.export.notebooks import generate_course_notebooks
 from datacamp_revise.ingest.outline import fetch_course_outline
@@ -13,6 +11,7 @@ from datacamp_revise.ingest.slides import download_and_parse_chapter_slides
 from datacamp_revise.ingest.transcripts import fetch_video_transcript
 from datacamp_revise.models import ChapterBundle, ChapterRevision, CourseManifest
 from datacamp_revise.synthesize.llm import synthesize_chapter, synthesize_course
+from datacamp_revise.synthesize.providers import create_text_provider
 
 load_dotenv()
 
@@ -34,6 +33,9 @@ def run(
     data_root: Path = typer.Option(Path("data"), "--data-root"),
     output_root: Path = typer.Option(Path("output"), "--output-root"),
     headless: bool = typer.Option(True, "--headless/--no-headless"),
+    provider: str | None = typer.Option(None, "--provider"),
+    map_model: str | None = typer.Option(None, "--map-model"),
+    reduce_model: str | None = typer.Option(None, "--reduce-model"),
 ):
     manifest = load_manifest(manifest_path)
     cfg = load_pipeline_cfg(config_path)
@@ -87,12 +89,15 @@ def run(
         bundle.slides = slides
 
     # 3. Map-Reduce LLM synthesis
-    api_key = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
-    if not api_key:
-        raise RuntimeError("Set GEMINI_API_KEY or GOOGLE_API_KEY before running synthesis.")
-    client = genai.Client(api_key=api_key)
-    map_model = cfg.get("map_model", "gemini-3.5-flash-lite")
-    reduce_model = cfg.get("reduce_model", "gemini-3.5-flash-lite")
+    llm_cfg = cfg.get("llm", cfg)
+    provider_name = provider or llm_cfg.get("provider", "gemini")
+    map_model_name = map_model or llm_cfg.get("map_model", "gemini-3.5-flash-lite")
+    reduce_model_name = reduce_model or llm_cfg.get("reduce_model", map_model_name)
+    client = create_text_provider(
+        provider_name,
+        api_key=llm_cfg.get("api_key"),
+        base_url=llm_cfg.get("base_url"),
+    )
 
     chapter_revisions: list[ChapterRevision] = []
     for ch_num in sorted(chapters_map.keys()):
@@ -103,7 +108,7 @@ def run(
 
         rev = synthesize_chapter(
             client=client,
-            model=map_model,
+            model=map_model_name,
             course_title=manifest.title,
             course_code=manifest.course_code,
             bundle=bundle,
@@ -113,7 +118,7 @@ def run(
 
     course_rev = synthesize_course(
         client=client,
-        model=reduce_model,
+        model=reduce_model_name,
         course_title=manifest.title,
         course_code=manifest.course_code,
         chapters=chapter_revisions,
