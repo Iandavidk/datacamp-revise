@@ -303,8 +303,8 @@ def create_text_provider(
         "gemini": ("GEMINI_API_KEY", "GOOGLE_API_KEY"),
         "openai": ("OPENAI_API_KEY",),
         "anthropic": ("ANTHROPIC_API_KEY", "CLAUDE_API_KEY"),
-        "deepseek": ("DEEPSEEK_API_KEY", "OPENAI_API_KEY"),
-        "kimi": ("KIMI_API_KEY", "MOONSHOT_API_KEY", "OPENAI_API_KEY"),
+        "deepseek": ("DEEPSEEK_API_KEY",),
+        "kimi": ("KIMI_API_KEY", "MOONSHOT_API_KEY"),
     }
     key = api_key or _first_env(*(env_names.get(provider, ("OPENAI_API_KEY",))))
     if not key:

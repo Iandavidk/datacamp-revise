@@ -93,6 +93,29 @@ class ProviderFactoryTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "OPENAI_API_KEY"):
                 create_text_provider("openai")
 
+    def test_deepseek_does_not_fall_back_to_openai_key(self):
+        """DeepSeek requires its own API key instead of reusing OpenAI credentials."""
+        with mock.patch.dict(
+            "os.environ",
+            {"OPENAI_API_KEY": "openai-secret"},
+            clear=True,
+        ):
+            with self.assertRaisesRegex(RuntimeError, "DEEPSEEK_API_KEY"):
+                create_text_provider("deepseek")
+
+    def test_kimi_does_not_fall_back_to_openai_key(self):
+        """Kimi requires a Kimi or Moonshot key instead of reusing OpenAI credentials."""
+        with mock.patch.dict(
+            "os.environ",
+            {"OPENAI_API_KEY": "openai-secret"},
+            clear=True,
+        ):
+            with self.assertRaisesRegex(
+                RuntimeError,
+                "KIMI_API_KEY or MOONSHOT_API_KEY",
+            ):
+                create_text_provider("kimi")
+
 
 if __name__ == "__main__":
     unittest.main()
