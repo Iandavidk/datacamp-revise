@@ -184,7 +184,10 @@ Options:
 datacamp-revise batch --manifests-dir config/courses
 ```
 
-The batch command runs each `*.yaml` file in the manifest directory.
+The batch command runs each `*.yaml` file in the manifest directory. It accepts
+the same `--config`, `--data-root`, `--output-root`, `--headless`,
+`--provider`, `--map-model`, and `--reduce-model` overrides as `run`. A failed
+course is reported without preventing the remaining manifests from running.
 
 ### Show built-in help
 

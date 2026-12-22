@@ -19,6 +19,11 @@ load_dotenv()
 app = typer.Typer(help="DataCamp revision pipeline: transcripts + slides -> LLM guide + notebooks.")
 
 
+def _option_value(value, default):
+    """Resolve a Typer default when a command function is called directly."""
+    return default if isinstance(value, typer.models.OptionInfo) else value
+
+
 def load_manifest(path: Path) -> CourseManifest:
     """Execute load manifest.
 
@@ -66,6 +71,14 @@ def run(
         map_model (str | None): Description of map model.
         reduce_model (str | None): Description of reduce model.
     """
+    config_path = _option_value(config_path, Path("config/pipeline.yaml"))
+    data_root = _option_value(data_root, Path("data"))
+    output_root = _option_value(output_root, Path("output"))
+    headless = _option_value(headless, True)
+    provider = _option_value(provider, None)
+    map_model = _option_value(map_model, None)
+    reduce_model = _option_value(reduce_model, None)
+
     manifest = load_manifest(manifest_path)
     cfg = load_pipeline_cfg(config_path)
     storage_state = None
@@ -163,15 +176,55 @@ def run(
 @app.command()
 def batch(
     manifests_dir: Path = typer.Option(Path("config/courses"), "--manifests-dir"),
+    config_path: Path = typer.Option(Path("config/pipeline.yaml"), "--config", "-c"),
+    data_root: Path = typer.Option(Path("data"), "--data-root"),
+    output_root: Path = typer.Option(Path("output"), "--output-root"),
+    headless: bool = typer.Option(True, "--headless/--no-headless"),
+    provider: str | None = typer.Option(None, "--provider"),
+    map_model: str | None = typer.Option(None, "--map-model"),
+    reduce_model: str | None = typer.Option(None, "--reduce-model"),
 ):
     """Execute batch.
 
     Args:
         manifests_dir (Path): Description of manifests dir.
+        config_path (Path): Description of config path.
+        data_root (Path): Description of data root.
+        output_root (Path): Description of output root.
+        headless (bool): Description of headless.
+        provider (str | None): Description of provider.
+        map_model (str | None): Description of map model.
+        reduce_model (str | None): Description of reduce model.
     """
+    manifests_dir = _option_value(manifests_dir, Path("config/courses"))
+    config_path = _option_value(config_path, Path("config/pipeline.yaml"))
+    data_root = _option_value(data_root, Path("data"))
+    output_root = _option_value(output_root, Path("output"))
+    headless = _option_value(headless, True)
+    provider = _option_value(provider, None)
+    map_model = _option_value(map_model, None)
+    reduce_model = _option_value(reduce_model, None)
+
+    failures = 0
     for manifest_file in sorted(manifests_dir.glob("*.yaml")):
         typer.echo(f"=== Running {manifest_file.name} ===")
-        run(manifest_path=manifest_file)
+        try:
+            run(
+                manifest_path=manifest_file,
+                config_path=config_path,
+                data_root=data_root,
+                output_root=output_root,
+                headless=headless,
+                provider=provider,
+                map_model=map_model,
+                reduce_model=reduce_model,
+            )
+        except Exception as exc:
+            failures += 1
+            typer.echo(f"!!! Failed {manifest_file.name}: {exc}", err=True)
+
+    if failures:
+        typer.echo(f"Batch completed with {failures} failure(s).")
 
 
 if __name__ == "__main__":
