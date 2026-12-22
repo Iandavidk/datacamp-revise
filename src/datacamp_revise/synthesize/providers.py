@@ -7,6 +7,9 @@ from dataclasses import dataclass
 from typing import Iterable, Protocol
 
 
+DEFAULT_MAX_OUTPUT_TOKENS = 32768
+
+
 @dataclass(frozen=True)
 class ImageInput:
     """The image input type."""
@@ -24,6 +27,7 @@ class TextProvider(Protocol):
         images: Iterable[ImageInput] = (),
         temperature: float = 0.2,
         response_schema: dict | None = None,
+        max_tokens: int = 32768,
     ) -> str:
         """Generate text from a prompt and optional image inputs.
 
@@ -33,6 +37,7 @@ class TextProvider(Protocol):
             images: Optional image inputs for vision-capable models.
             temperature: Sampling temperature.
             response_schema: Optional JSON response schema.
+            max_tokens: Maximum output tokens requested from the provider.
 
         Returns:
             The provider-generated text response.
@@ -60,6 +65,7 @@ class GeminiProvider:
         images: Iterable[ImageInput] = (),
         temperature: float = 0.2,
         response_schema: dict | None = None,
+        max_tokens: int = 32768,
     ) -> str:
         """Execute generate text.
 
@@ -90,6 +96,7 @@ class GeminiProvider:
         config: dict = {
             "response_mime_type": "application/json",
             "temperature": temperature,
+            "max_output_tokens": max_tokens,
         }
         if response_schema is not None:
             config["response_schema"] = response_schema
@@ -137,6 +144,7 @@ class OpenAICompatibleProvider:
         images: Iterable[ImageInput] = (),
         temperature: float = 0.2,
         response_schema: dict | None = None,
+        max_tokens: int = 32768,
     ) -> str:
         """Execute generate text.
 
@@ -168,6 +176,8 @@ class OpenAICompatibleProvider:
             messages=[{"role": "user", "content": content}],
             temperature=temperature,
             response_format={"type": "json_object"},
+            max_tokens=max_tokens,
+            timeout=300,
         )
         text = response.choices[0].message.content
         if not isinstance(text, str) or not text.strip():
@@ -195,6 +205,7 @@ class AnthropicProvider:
         images: Iterable[ImageInput] = (),
         temperature: float = 0.2,
         response_schema: dict | None = None,
+        max_tokens: int = 32768,
     ) -> str:
         """Execute generate text.
 
@@ -236,7 +247,7 @@ class AnthropicProvider:
             },
             json={
                 "model": model,
-                "max_tokens": 16384,
+                "max_tokens": max_tokens,
                 "temperature": temperature,
                 "messages": [{"role": "user", "content": content}],
                 **(
@@ -252,7 +263,7 @@ class AnthropicProvider:
                     else {}
                 ),
             },
-            timeout=120,
+            timeout=300,
         )
         response.raise_for_status()
         response_data = response.json()

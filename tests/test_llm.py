@@ -125,6 +125,7 @@ class CourseSynthesisTests(unittest.TestCase):
         schema = provider.kwargs["response_schema"]
         self.assertNotIn("chapters", schema["properties"])
         self.assertNotIn("chapter_number", json.dumps(schema))
+        self.assertEqual(provider.kwargs["max_tokens"], 32768)
         self.assertEqual(result.chapters, [chapter])
         self.assertEqual(result.executive_summary, "Summary")
         self.assertEqual(result.cheatsheet_markdown, "Cheatsheet")
@@ -201,7 +202,8 @@ class ProviderFactoryTests(unittest.TestCase):
 
         self.assertEqual(text, '{"answer":"ok"}')
         payload = post_mock.call_args.kwargs["json"]
-        self.assertEqual(payload["max_tokens"], 16384)
+        self.assertEqual(payload["max_tokens"], 32768)
+        self.assertEqual(post_mock.call_args.kwargs["timeout"], 300)
         self.assertEqual(
             payload["output_config"]["format"]["schema"],
             schema,

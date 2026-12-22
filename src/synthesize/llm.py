@@ -2,7 +2,7 @@
 from __future__ import annotations
 import json
 from pathlib import Path
-from tenacity import retry, stop_after_attempt, wait_exponential
+from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponential
 from datacamp_revise.models import ChapterBundle, ChapterRevision, CourseRevision
 from datacamp_revise.synthesize.providers import ImageInput, TextProvider
 
@@ -59,7 +59,19 @@ def _require_response_text(response: object, revision_type: str) -> str:
     return text
 
 
-@retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=2, max=20))
+def _retry_synthesis(exc: BaseException) -> bool:
+    """Retry provider failures except output truncation."""
+    return not (
+        isinstance(exc, RuntimeError)
+        and "stopped because max_tokens was reached" in str(exc)
+    )
+
+
+@retry(
+    stop=stop_after_attempt(3),
+    wait=wait_exponential(multiplier=1, min=2, max=20),
+    retry=retry_if_exception(_retry_synthesis),
+)
 def synthesize_chapter(
     client: TextProvider,
     model: str,
@@ -130,7 +142,11 @@ TRANSCRIPTS:
     return revision
 
 
-@retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=2, max=20))
+@retry(
+    stop=stop_after_attempt(3),
+    wait=wait_exponential(multiplier=1, min=2, max=20),
+    retry=retry_if_exception(_retry_synthesis),
+)
 def synthesize_course(
     client: TextProvider,
     model: str,

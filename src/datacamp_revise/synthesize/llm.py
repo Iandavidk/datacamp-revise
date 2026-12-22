@@ -2,14 +2,18 @@
 from __future__ import annotations
 import json
 from pathlib import Path
-from tenacity import retry, stop_after_attempt, wait_exponential
+from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponential
 from datacamp_revise.models import (
     ChapterBundle,
     ChapterRevision,
     CourseRevision,
     CourseSummary,
 )
-from datacamp_revise.synthesize.providers import ImageInput, TextProvider
+from datacamp_revise.synthesize.providers import (
+    DEFAULT_MAX_OUTPUT_TOKENS,
+    ImageInput,
+    TextProvider,
+)
 
 
 def _format_transcripts(bundle: ChapterBundle) -> str:
@@ -83,6 +87,14 @@ def _require_response_text(response: object, revision_type: str) -> str:
     return text[start : end + 1]
 
 
+def _retry_synthesis(exc: BaseException) -> bool:
+    """Retry transient/provider failures, but not an output truncation."""
+    return not (
+        isinstance(exc, RuntimeError)
+        and "stopped because max_tokens was reached" in str(exc)
+    )
+
+
 def _build_chapter_prompt(
     course_title: str,
     course_code: int,
@@ -146,7 +158,11 @@ TRANSCRIPTS:
 """.strip()
 
 
-@retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=2, max=20))
+@retry(
+    stop=stop_after_attempt(3),
+    wait=wait_exponential(multiplier=1, min=2, max=20),
+    retry=retry_if_exception(_retry_synthesis),
+)
 def synthesize_chapter(
     client: TextProvider,
     model: str,
@@ -191,6 +207,7 @@ def synthesize_chapter(
         images=contents,
         temperature=0.2,
         response_schema=ChapterRevision.model_json_schema(),
+        max_tokens=DEFAULT_MAX_OUTPUT_TOKENS,
     )
 
     revision = ChapterRevision.model_validate_json(
@@ -201,7 +218,11 @@ def synthesize_chapter(
     return revision
 
 
-@retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=2, max=20))
+@retry(
+    stop=stop_after_attempt(3),
+    wait=wait_exponential(multiplier=1, min=2, max=20),
+    retry=retry_if_exception(_retry_synthesis),
+)
 def synthesize_course(
     client: TextProvider,
     model: str,
@@ -248,6 +269,7 @@ CHAPTER SUMMARIES:
         + json.dumps(CourseSummary.model_json_schema()),
         temperature=0.2,
         response_schema=CourseSummary.model_json_schema(),
+        max_tokens=DEFAULT_MAX_OUTPUT_TOKENS,
     )
 
     course_summary = CourseSummary.model_validate_json(
