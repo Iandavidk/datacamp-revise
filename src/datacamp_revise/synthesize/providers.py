@@ -14,6 +14,10 @@ DEEPSEEK_MAX_OUTPUT_TOKENS = 8192
 GPT_4O_MINI_MAX_OUTPUT_TOKENS = 16384
 
 
+class OutputTruncated(RuntimeError):
+    """Raised when a provider stops generation before the output is complete."""
+
+
 def _effective_max_output_tokens(
     *,
     provider: str,
@@ -228,7 +232,7 @@ class GeminiProvider:
                     reason_name if isinstance(reason_name, str) else str(finish_reason)
                 )
                 if reason_value.strip().upper().rstrip("]").split(".")[-1] == "MAX_TOKENS":
-                    raise RuntimeError(
+                    raise OutputTruncated(
                         "Gemini provider stopped because max_tokens was reached"
                     )
         text = getattr(response, "text", None)
@@ -340,7 +344,7 @@ class OpenAICompatibleProvider:
         choice = response.choices[0]
         finish_reason = getattr(choice, "finish_reason", None)
         if finish_reason == "length":
-            raise RuntimeError(
+            raise OutputTruncated(
                 "OpenAI-compatible provider stopped because max_tokens was reached"
             )
         text = choice.message.content
@@ -504,7 +508,7 @@ class AnthropicProvider:
             process_sse_event()
 
         if stop_reason == "max_tokens":
-            raise RuntimeError(
+            raise OutputTruncated(
                 "Anthropic provider stopped because max_tokens was reached"
             )
         text = "".join(text_parts)

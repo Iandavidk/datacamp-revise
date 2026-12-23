@@ -7,6 +7,8 @@ from unittest import mock
 
 from datacamp_revise.models import ChapterBundle, ChapterRevision
 from datacamp_revise.synthesize.llm import (
+    EmptySource,
+    OutputTruncated,
     _build_chapter_prompt,
     _require_response_text,
     _retry_synthesis,
@@ -14,6 +16,7 @@ from datacamp_revise.synthesize.llm import (
     synthesize_chapter,
     synthesize_course,
 )
+from pydantic import ValidationError
 from datacamp_revise.synthesize.providers import (
     _strict_json_schema,
     create_text_provider,
@@ -324,10 +327,24 @@ class ProviderFactoryTests(unittest.TestCase):
 
         self.assertFalse(_retry_synthesis(BadRequestError("bad request")))
 
+    def test_other_http_4xx_errors_are_not_retried(self):
+        class HttpError(Exception):
+            status_code = 404
+
+        self.assertFalse(_retry_synthesis(HttpError("not found")))
+
+    def test_validation_errors_are_retried(self):
+        try:
+            ChapterRevision.model_validate({"chapter_number": "not-an-integer"})
+        except ValidationError as exc:
+            self.assertTrue(_retry_synthesis(exc))
+        else:
+            self.fail("Expected a Pydantic ValidationError")
+
     def test_output_truncation_errors_are_not_retried(self):
         truncation_errors = (
-            RuntimeError("Gemini provider stopped because max_tokens was reached"),
-            RuntimeError(
+            OutputTruncated("Gemini provider stopped because max_tokens was reached"),
+            OutputTruncated(
                 "OpenAI-compatible provider stopped because max_tokens was reached"
             ),
         )
@@ -335,6 +352,9 @@ class ProviderFactoryTests(unittest.TestCase):
         for error in truncation_errors:
             with self.subTest(error=str(error)):
                 self.assertFalse(_retry_synthesis(error))
+
+    def test_empty_source_errors_are_not_retried(self):
+        self.assertFalse(_retry_synthesis(EmptySource("No source text")))
 
     def test_gemini_uses_provider_safe_json_schema(self):
         """Gemini uses response_json_schema and inlines Pydantic refs."""

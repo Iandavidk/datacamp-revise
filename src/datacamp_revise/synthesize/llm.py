@@ -2,6 +2,7 @@
 from __future__ import annotations
 import json
 from pathlib import Path
+from pydantic import ValidationError
 from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponential
 from datacamp_revise.models import (
     ChapterBundle,
@@ -12,8 +13,13 @@ from datacamp_revise.models import (
 from datacamp_revise.synthesize.providers import (
     DEFAULT_MAX_OUTPUT_TOKENS,
     ImageInput,
+    OutputTruncated,
     TextProvider,
 )
+
+
+class EmptySource(RuntimeError):
+    """Raised when synthesis has no usable source text."""
 
 
 def chapter_bundle_has_source_content(bundle: ChapterBundle) -> bool:
@@ -100,20 +106,18 @@ def _require_response_text(response: object, revision_type: str) -> str:
 
 
 def _retry_synthesis(exc: BaseException) -> bool:
-    """Retry transient/provider failures, but not an output truncation."""
+    """Retry transient/provider failures, but not permanent request failures."""
     status_code = getattr(exc, "status_code", None)
-    if status_code == 400:
+    if status_code is None:
+        response = getattr(exc, "response", None)
+        status_code = getattr(response, "status_code", None)
+    if isinstance(status_code, int) and 400 <= status_code < 500:
         return False
-    error_text = str(exc).lower()
-    if " 400 " in f" {exc} " or "bad request" in error_text:
+    if isinstance(exc, (OutputTruncated, EmptySource)):
         return False
-    return not (
-        isinstance(exc, RuntimeError)
-        and (
-            "stopped because max_tokens was reached" in str(exc)
-            or "has no slide or transcript source text" in str(exc)
-        )
-    )
+    if isinstance(exc, ValidationError):
+        return True
+    return True
 
 
 def _build_chapter_prompt(
@@ -213,7 +217,7 @@ def synthesize_chapter(
         RuntimeError: If the bundle contains no usable source text.
     """
     if not chapter_bundle_has_source_content(bundle):
-        raise RuntimeError(
+        raise EmptySource(
             f"Chapter {bundle.chapter_number} has no slide or transcript source text"
         )
 
@@ -253,6 +257,7 @@ def synthesize_chapter(
     stop=stop_after_attempt(3),
     wait=wait_exponential(multiplier=1, min=2, max=20),
     retry=retry_if_exception(_retry_synthesis),
+    reraise=True,
 )
 def synthesize_course(
     client: TextProvider,
