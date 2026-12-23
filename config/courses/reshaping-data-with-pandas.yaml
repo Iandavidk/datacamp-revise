@@ -1,0 +1,8 @@
+slug: reshaping-data-with-pandas
+title: Reshaping Data with pandas
+course_code: 25074
+course_url: https://www.datacamp.com/courses/reshaping-data-with-pandas
+campus_base_url: https://www.datacamp.com/campus/courses/reshaping-data-with-pandas
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

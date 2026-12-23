@@ -1,0 +1,8 @@
+slug: advanced-deep-learning-with-keras
+title: Advanced Deep Learning with Keras
+course_code: 6554
+course_url: https://www.datacamp.com/courses/advanced-deep-learning-with-keras
+campus_base_url: https://www.datacamp.com/campus/courses/advanced-deep-learning-with-keras
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

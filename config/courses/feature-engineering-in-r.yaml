@@ -1,0 +1,8 @@
+slug: feature-engineering-in-r
+title: Feature Engineering in R
+course_code: 31238
+course_url: https://www.datacamp.com/courses/feature-engineering-in-r
+campus_base_url: https://www.datacamp.com/campus/courses/feature-engineering-in-r
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

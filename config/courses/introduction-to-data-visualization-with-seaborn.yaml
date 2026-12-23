@@ -1,0 +1,8 @@
+slug: introduction-to-data-visualization-with-seaborn
+title: Introduction to Data Visualization with Seaborn
+course_code: 15192
+course_url: https://www.datacamp.com/courses/introduction-to-data-visualization-with-seaborn
+campus_base_url: https://www.datacamp.com/campus/courses/introduction-to-data-visualization-with-seaborn
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

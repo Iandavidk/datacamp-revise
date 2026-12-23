@@ -1,0 +1,8 @@
+slug: machine-learning-for-business
+title: Machine Learning for Business
+course_code: 23080
+course_url: https://www.datacamp.com/courses/machine-learning-for-business
+campus_base_url: https://www.datacamp.com/campus/courses/machine-learning-for-business
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

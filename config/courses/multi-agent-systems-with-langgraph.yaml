@@ -1,0 +1,8 @@
+slug: multi-agent-systems-with-langgraph
+title: Multi-Agent Systems with LangGraph
+course_code: 43039
+course_url: https://www.datacamp.com/courses/multi-agent-systems-with-langgraph
+campus_base_url: https://www.datacamp.com/campus/courses/multi-agent-systems-with-langgraph
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 2
+language: en

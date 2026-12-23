@@ -1,0 +1,8 @@
+slug: data-driven-decision-making-in-sql
+title: Data-Driven Decision Making in SQL
+course_code: 15424
+course_url: https://www.datacamp.com/courses/data-driven-decision-making-in-sql
+campus_base_url: https://www.datacamp.com/campus/courses/data-driven-decision-making-in-sql
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

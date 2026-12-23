@@ -1,0 +1,8 @@
+slug: intermediate-chatgpt
+title: Intermediate ChatGPT
+course_code: 36814
+course_url: https://www.datacamp.com/courses/intermediate-chatgpt
+campus_base_url: https://www.datacamp.com/campus/courses/intermediate-chatgpt
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 3
+language: en

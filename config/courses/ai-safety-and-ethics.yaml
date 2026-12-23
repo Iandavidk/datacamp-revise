@@ -1,0 +1,8 @@
+slug: ai-safety-and-ethics
+title: AI Safety and Ethics
+course_code: 59845
+course_url: https://www.datacamp.com/courses/ai-safety-and-ethics
+campus_base_url: https://www.datacamp.com/campus/courses/ai-safety-and-ethics
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 12
+language: en

@@ -1,0 +1,8 @@
+slug: architecting-with-google-kubernetes-engine-production
+title: 'Architecting with Google Kubernetes Engine: Production'
+course_code: 53341
+course_url: https://www.datacamp.com/courses/architecting-with-google-kubernetes-engine-production
+campus_base_url: https://www.datacamp.com/campus/courses/architecting-with-google-kubernetes-engine-production
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 7
+language: en

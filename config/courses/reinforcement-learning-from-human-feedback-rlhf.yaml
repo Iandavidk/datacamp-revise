@@ -1,0 +1,8 @@
+slug: reinforcement-learning-from-human-feedback-rlhf
+title: Reinforcement Learning from Human Feedback (RLHF)
+course_code: 38212
+course_url: https://www.datacamp.com/courses/reinforcement-learning-from-human-feedback-rlhf
+campus_base_url: https://www.datacamp.com/campus/courses/reinforcement-learning-from-human-feedback-rlhf
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

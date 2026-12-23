@@ -1,0 +1,8 @@
+slug: introduction-to-deep-learning-with-pytorch
+title: Introduction to Deep Learning with PyTorch
+course_code: 30891
+course_url: https://www.datacamp.com/courses/introduction-to-deep-learning-with-pytorch
+campus_base_url: https://www.datacamp.com/campus/courses/introduction-to-deep-learning-with-pytorch
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

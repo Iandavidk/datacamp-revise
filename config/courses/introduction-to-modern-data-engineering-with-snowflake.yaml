@@ -1,0 +1,8 @@
+slug: introduction-to-modern-data-engineering-with-snowflake
+title: Introduction to Modern Data Engineering with Snowflake
+course_code: 55626
+course_url: https://www.datacamp.com/courses/introduction-to-modern-data-engineering-with-snowflake
+campus_base_url: https://www.datacamp.com/campus/courses/introduction-to-modern-data-engineering-with-snowflake
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 5
+language: en

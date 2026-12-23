@@ -1,0 +1,8 @@
+slug: introduction-to-bash-scripting
+title: Introduction to Bash Scripting
+course_code: 21983
+course_url: https://www.datacamp.com/courses/introduction-to-bash-scripting
+campus_base_url: https://www.datacamp.com/campus/courses/introduction-to-bash-scripting
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

@@ -1,0 +1,8 @@
+slug: intermediate-python-for-finance
+title: Intermediate Python for Finance
+course_code: 21062
+course_url: https://www.datacamp.com/courses/intermediate-python-for-finance
+campus_base_url: https://www.datacamp.com/campus/courses/intermediate-python-for-finance
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

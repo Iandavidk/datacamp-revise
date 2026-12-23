@@ -1,0 +1,8 @@
+slug: gemini-for-network-engineers
+title: Gemini for Network Engineers
+course_code: 63517
+course_url: https://www.datacamp.com/courses/gemini-for-network-engineers
+campus_base_url: https://www.datacamp.com/campus/courses/gemini-for-network-engineers
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 1
+language: en

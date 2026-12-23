@@ -1,0 +1,8 @@
+slug: responsible-ai-data-management
+title: Responsible AI Data Management
+course_code: 35645
+course_url: https://www.datacamp.com/courses/responsible-ai-data-management
+campus_base_url: https://www.datacamp.com/campus/courses/responsible-ai-data-management
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

@@ -1,0 +1,8 @@
+slug: intermediate-workflow-automation-with-n8n
+title: Intermediate Workflow Automation with n8n
+course_code: 47865
+course_url: https://www.datacamp.com/courses/intermediate-workflow-automation-with-n8n
+campus_base_url: https://www.datacamp.com/campus/courses/intermediate-workflow-automation-with-n8n
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

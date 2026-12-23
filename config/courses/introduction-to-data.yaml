@@ -1,0 +1,8 @@
+slug: introduction-to-data
+title: Introduction to Data
+course_code: 29830
+course_url: https://www.datacamp.com/courses/introduction-to-data
+campus_base_url: https://www.datacamp.com/campus/courses/introduction-to-data
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 3
+language: en

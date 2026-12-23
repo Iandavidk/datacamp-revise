@@ -1,0 +1,8 @@
+slug: understanding-prompt-engineering
+title: Understanding Prompt Engineering
+course_code: 34614
+course_url: https://www.datacamp.com/courses/understanding-prompt-engineering
+campus_base_url: https://www.datacamp.com/campus/courses/understanding-prompt-engineering
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 3
+language: en

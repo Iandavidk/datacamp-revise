@@ -1,0 +1,8 @@
+slug: introduction-to-azure
+title: Introduction to Azure
+course_code: 39146
+course_url: https://www.datacamp.com/courses/introduction-to-azure
+campus_base_url: https://www.datacamp.com/campus/courses/introduction-to-azure
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 3
+language: en

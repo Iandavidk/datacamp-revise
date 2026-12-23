@@ -1,0 +1,8 @@
+slug: time-series-analysis-in-postgresql
+title: Time Series Analysis in PostgreSQL
+course_code: 30637
+course_url: https://www.datacamp.com/courses/time-series-analysis-in-postgresql
+campus_base_url: https://www.datacamp.com/campus/courses/time-series-analysis-in-postgresql
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

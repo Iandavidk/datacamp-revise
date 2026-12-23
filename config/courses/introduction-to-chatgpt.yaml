@@ -1,0 +1,8 @@
+slug: introduction-to-chatgpt
+title: Introduction to ChatGPT
+course_code: 41087
+course_url: https://www.datacamp.com/courses/introduction-to-chatgpt
+campus_base_url: https://www.datacamp.com/campus/courses/introduction-to-chatgpt
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 2
+language: en

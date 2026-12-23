@@ -1,0 +1,8 @@
+slug: ai-for-human-resources
+title: AI for Human Resources
+course_code: 44367
+course_url: https://www.datacamp.com/courses/ai-for-human-resources
+campus_base_url: https://www.datacamp.com/campus/courses/ai-for-human-resources
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 3
+language: en

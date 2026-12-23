@@ -1,0 +1,8 @@
+slug: categorical-data-in-the-tidyverse
+title: Categorical Data in the Tidyverse
+course_code: 6509
+course_url: https://www.datacamp.com/courses/categorical-data-in-the-tidyverse
+campus_base_url: https://www.datacamp.com/campus/courses/categorical-data-in-the-tidyverse
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

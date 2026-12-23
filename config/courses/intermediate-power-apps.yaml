@@ -1,0 +1,8 @@
+slug: intermediate-power-apps
+title: Intermediate Power Apps
+course_code: 53775
+course_url: https://www.datacamp.com/courses/intermediate-power-apps
+campus_base_url: https://www.datacamp.com/campus/courses/intermediate-power-apps
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

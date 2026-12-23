@@ -1,0 +1,8 @@
+slug: streaming-data-with-aws-kinesis-and-lambda
+title: Streaming Data with AWS Kinesis and Lambda
+course_code: 23991
+course_url: https://www.datacamp.com/courses/streaming-data-with-aws-kinesis-and-lambda
+campus_base_url: https://www.datacamp.com/campus/courses/streaming-data-with-aws-kinesis-and-lambda
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

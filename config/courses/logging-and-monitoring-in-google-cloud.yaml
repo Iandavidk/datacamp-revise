@@ -1,0 +1,8 @@
+slug: logging-and-monitoring-in-google-cloud
+title: Logging and Monitoring in Google Cloud
+course_code: 52667
+course_url: https://www.datacamp.com/courses/logging-and-monitoring-in-google-cloud
+campus_base_url: https://www.datacamp.com/campus/courses/logging-and-monitoring-in-google-cloud
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 8
+language: en

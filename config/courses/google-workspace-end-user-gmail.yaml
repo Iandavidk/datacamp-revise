@@ -1,0 +1,8 @@
+slug: google-workspace-end-user-gmail
+title: 'Google Workspace End User: Gmail'
+course_code: 53319
+course_url: https://www.datacamp.com/courses/google-workspace-end-user-gmail
+campus_base_url: https://www.datacamp.com/campus/courses/google-workspace-end-user-gmail
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 9
+language: en

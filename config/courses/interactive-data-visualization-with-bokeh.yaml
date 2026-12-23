@@ -1,0 +1,8 @@
+slug: interactive-data-visualization-with-bokeh
+title: Interactive Data Visualization with Bokeh
+course_code: 27643
+course_url: https://www.datacamp.com/courses/interactive-data-visualization-with-bokeh
+campus_base_url: https://www.datacamp.com/campus/courses/interactive-data-visualization-with-bokeh
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

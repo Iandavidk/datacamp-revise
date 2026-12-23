@@ -1,0 +1,8 @@
+slug: case-study-building-software-in-python
+title: 'Case Study: Building Software in Python'
+course_code: 36456
+course_url: https://www.datacamp.com/courses/case-study-building-software-in-python
+campus_base_url: https://www.datacamp.com/campus/courses/case-study-building-software-in-python
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 3
+language: en

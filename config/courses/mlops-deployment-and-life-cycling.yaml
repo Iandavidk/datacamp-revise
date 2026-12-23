@@ -1,0 +1,8 @@
+slug: mlops-deployment-and-life-cycling
+title: MLOps Deployment and Life Cycling
+course_code: 29501
+course_url: https://www.datacamp.com/courses/mlops-deployment-and-life-cycling
+campus_base_url: https://www.datacamp.com/campus/courses/mlops-deployment-and-life-cycling
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

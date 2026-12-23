@@ -1,0 +1,8 @@
+slug: business-process-analytics-in-r
+title: Business Process Analytics in R
+course_code: 6004
+course_url: https://www.datacamp.com/courses/business-process-analytics-in-r
+campus_base_url: https://www.datacamp.com/campus/courses/business-process-analytics-in-r
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

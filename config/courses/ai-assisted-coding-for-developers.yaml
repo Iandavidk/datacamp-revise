@@ -1,0 +1,8 @@
+slug: ai-assisted-coding-for-developers
+title: AI-Assisted Coding for Developers
+course_code: 43750
+course_url: https://www.datacamp.com/courses/ai-assisted-coding-for-developers
+campus_base_url: https://www.datacamp.com/campus/courses/ai-assisted-coding-for-developers
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 3
+language: en

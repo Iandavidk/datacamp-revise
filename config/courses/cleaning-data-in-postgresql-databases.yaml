@@ -1,0 +1,8 @@
+slug: cleaning-data-in-postgresql-databases
+title: Cleaning Data in PostgreSQL Databases
+course_code: 25089
+course_url: https://www.datacamp.com/courses/cleaning-data-in-postgresql-databases
+campus_base_url: https://www.datacamp.com/campus/courses/cleaning-data-in-postgresql-databases
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

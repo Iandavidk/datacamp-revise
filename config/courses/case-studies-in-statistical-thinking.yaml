@@ -1,0 +1,8 @@
+slug: case-studies-in-statistical-thinking
+title: Case Studies in Statistical Thinking
+course_code: 4674
+course_url: https://www.datacamp.com/courses/case-studies-in-statistical-thinking
+campus_base_url: https://www.datacamp.com/campus/courses/case-studies-in-statistical-thinking
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 5
+language: en

@@ -1,0 +1,8 @@
+slug: experimental-design-in-python
+title: Experimental Design in Python
+course_code: 36399
+course_url: https://www.datacamp.com/courses/experimental-design-in-python
+campus_base_url: https://www.datacamp.com/campus/courses/experimental-design-in-python
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

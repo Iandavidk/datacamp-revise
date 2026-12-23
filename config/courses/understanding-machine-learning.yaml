@@ -1,0 +1,8 @@
+slug: understanding-machine-learning
+title: Understanding Machine Learning
+course_code: 24252
+course_url: https://www.datacamp.com/courses/understanding-machine-learning
+campus_base_url: https://www.datacamp.com/campus/courses/understanding-machine-learning
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 3
+language: en

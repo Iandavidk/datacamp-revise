@@ -1,0 +1,8 @@
+slug: developing-applications-on-aws
+title: Developing Applications on AWS
+course_code: 51845
+course_url: https://www.datacamp.com/courses/developing-applications-on-aws
+campus_base_url: https://www.datacamp.com/campus/courses/developing-applications-on-aws
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 3
+language: en

@@ -1,0 +1,8 @@
+slug: applying-sql-to-real-world-problems
+title: Applying SQL to Real-World Problems
+course_code: 14822
+course_url: https://www.datacamp.com/courses/applying-sql-to-real-world-problems
+campus_base_url: https://www.datacamp.com/campus/courses/applying-sql-to-real-world-problems
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

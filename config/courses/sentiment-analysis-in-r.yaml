@@ -1,0 +1,8 @@
+slug: sentiment-analysis-in-r
+title: Sentiment Analysis in R
+course_code: 2016
+course_url: https://www.datacamp.com/courses/sentiment-analysis-in-r
+campus_base_url: https://www.datacamp.com/campus/courses/sentiment-analysis-in-r
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

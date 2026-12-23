@@ -1,0 +1,8 @@
+slug: data-pipeline-automation-in-snowflake
+title: Data Pipeline Automation in Snowflake
+course_code: 52985
+course_url: https://www.datacamp.com/courses/data-pipeline-automation-in-snowflake
+campus_base_url: https://www.datacamp.com/campus/courses/data-pipeline-automation-in-snowflake
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

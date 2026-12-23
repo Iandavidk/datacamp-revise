@@ -1,0 +1,8 @@
+slug: building-scalable-agentic-systems
+title: Building Scalable Agentic Systems
+course_code: 43387
+course_url: https://www.datacamp.com/courses/building-scalable-agentic-systems
+campus_base_url: https://www.datacamp.com/campus/courses/building-scalable-agentic-systems
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 3
+language: en

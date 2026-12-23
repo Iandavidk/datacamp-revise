@@ -1,0 +1,8 @@
+slug: introduction-to-natural-language-processing-in-r
+title: Introduction to Natural Language Processing in R
+course_code: 19730
+course_url: https://www.datacamp.com/courses/introduction-to-natural-language-processing-in-r
+campus_base_url: https://www.datacamp.com/campus/courses/introduction-to-natural-language-processing-in-r
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

@@ -1,0 +1,8 @@
+slug: text-to-query-agents-with-mongodb-and-langgraph
+title: Text-to-Query Agents with MongoDB and LangGraph
+course_code: 43741
+course_url: https://www.datacamp.com/courses/text-to-query-agents-with-mongodb-and-langgraph
+campus_base_url: https://www.datacamp.com/campus/courses/text-to-query-agents-with-mongodb-and-langgraph
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 3
+language: en

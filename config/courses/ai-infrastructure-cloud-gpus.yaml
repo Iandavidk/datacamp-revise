@@ -1,0 +1,8 @@
+slug: ai-infrastructure-cloud-gpus
+title: 'AI Infrastructure: Cloud GPUs'
+course_code: 58086
+course_url: https://www.datacamp.com/courses/ai-infrastructure-cloud-gpus
+campus_base_url: https://www.datacamp.com/campus/courses/ai-infrastructure-cloud-gpus
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 2
+language: en

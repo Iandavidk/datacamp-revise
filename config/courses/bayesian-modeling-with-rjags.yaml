@@ -1,0 +1,8 @@
+slug: bayesian-modeling-with-rjags
+title: Bayesian Modeling with RJAGS
+course_code: 6416
+course_url: https://www.datacamp.com/courses/bayesian-modeling-with-rjags
+campus_base_url: https://www.datacamp.com/campus/courses/bayesian-modeling-with-rjags
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

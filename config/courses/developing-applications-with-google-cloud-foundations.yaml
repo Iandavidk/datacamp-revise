@@ -1,0 +1,8 @@
+slug: developing-applications-with-google-cloud-foundations
+title: 'Developing Applications with Google Cloud: Foundations'
+course_code: 58133
+course_url: https://www.datacamp.com/courses/developing-applications-with-google-cloud-foundations
+campus_base_url: https://www.datacamp.com/campus/courses/developing-applications-with-google-cloud-foundations
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 10
+language: en

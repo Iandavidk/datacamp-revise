@@ -1,0 +1,8 @@
+slug: analyzing-data-with-claude
+title: Analyzing Data with Claude
+course_code: 58854
+course_url: https://www.datacamp.com/courses/analyzing-data-with-claude
+campus_base_url: https://www.datacamp.com/campus/courses/analyzing-data-with-claude
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 12
+language: en

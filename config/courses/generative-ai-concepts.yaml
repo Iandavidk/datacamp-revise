@@ -1,0 +1,8 @@
+slug: generative-ai-concepts
+title: Generative AI Concepts
+course_code: 32476
+course_url: https://www.datacamp.com/courses/generative-ai-concepts
+campus_base_url: https://www.datacamp.com/campus/courses/generative-ai-concepts
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

@@ -1,0 +1,8 @@
+slug: advanced-probability-uncertainty-in-data
+title: 'Advanced Probability: Uncertainty in Data'
+course_code: 40273
+course_url: https://www.datacamp.com/courses/advanced-probability-uncertainty-in-data
+campus_base_url: https://www.datacamp.com/campus/courses/advanced-probability-uncertainty-in-data
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 3
+language: en

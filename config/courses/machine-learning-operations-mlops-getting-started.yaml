@@ -1,0 +1,8 @@
+slug: machine-learning-operations-mlops-getting-started
+title: 'Machine Learning Operations (MLOps): Getting Started'
+course_code: 58138
+course_url: https://www.datacamp.com/courses/machine-learning-operations-mlops-getting-started
+campus_base_url: https://www.datacamp.com/campus/courses/machine-learning-operations-mlops-getting-started
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

@@ -1,0 +1,8 @@
+slug: end-to-end-rag-with-weaviate
+title: End-to-End RAG with Weaviate
+course_code: 43739
+course_url: https://www.datacamp.com/courses/end-to-end-rag-with-weaviate
+campus_base_url: https://www.datacamp.com/campus/courses/end-to-end-rag-with-weaviate
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 3
+language: en

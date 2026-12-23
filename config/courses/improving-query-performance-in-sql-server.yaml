@@ -1,0 +1,8 @@
+slug: improving-query-performance-in-sql-server
+title: Improving Query Performance in SQL Server
+course_code: 15222
+course_url: https://www.datacamp.com/courses/improving-query-performance-in-sql-server
+campus_base_url: https://www.datacamp.com/campus/courses/improving-query-performance-in-sql-server
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

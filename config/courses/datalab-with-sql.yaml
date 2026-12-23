@@ -1,0 +1,8 @@
+slug: datalab-with-sql
+title: DataLab with SQL
+course_code: 41681
+course_url: https://www.datacamp.com/courses/datalab-with-sql
+campus_base_url: https://www.datacamp.com/campus/courses/datalab-with-sql
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 2
+language: en

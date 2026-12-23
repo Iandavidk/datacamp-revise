@@ -1,0 +1,8 @@
+slug: writing-functions-in-python
+title: Writing Functions in Python
+course_code: 15876
+course_url: https://www.datacamp.com/courses/writing-functions-in-python
+campus_base_url: https://www.datacamp.com/campus/courses/writing-functions-in-python
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

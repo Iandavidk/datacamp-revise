@@ -1,0 +1,8 @@
+slug: introduction-to-object-oriented-programming-in-java
+title: Introduction to Object-Oriented Programming in Java
+course_code: 37613
+course_url: https://www.datacamp.com/courses/introduction-to-object-oriented-programming-in-java
+campus_base_url: https://www.datacamp.com/campus/courses/introduction-to-object-oriented-programming-in-java
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 3
+language: en

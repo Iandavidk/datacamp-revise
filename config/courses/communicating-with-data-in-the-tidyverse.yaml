@@ -1,0 +1,8 @@
+slug: communicating-with-data-in-the-tidyverse
+title: Communicating with Data in the Tidyverse
+course_code: 5807
+course_url: https://www.datacamp.com/courses/communicating-with-data-in-the-tidyverse
+campus_base_url: https://www.datacamp.com/campus/courses/communicating-with-data-in-the-tidyverse
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

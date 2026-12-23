@@ -1,0 +1,8 @@
+slug: trust-and-security-with-google-cloud
+title: Trust and Security with Google Cloud
+course_code: 49732
+course_url: https://www.datacamp.com/courses/trust-and-security-with-google-cloud
+campus_base_url: https://www.datacamp.com/campus/courses/trust-and-security-with-google-cloud
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 5
+language: en

@@ -1,0 +1,8 @@
+slug: demystifying-decision-science
+title: Demystifying Decision Science
+course_code: 37275
+course_url: https://www.datacamp.com/courses/demystifying-decision-science
+campus_base_url: https://www.datacamp.com/campus/courses/demystifying-decision-science
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 3
+language: en

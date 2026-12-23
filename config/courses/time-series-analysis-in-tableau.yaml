@@ -1,0 +1,8 @@
+slug: time-series-analysis-in-tableau
+title: Time Series Analysis in Tableau
+course_code: 32329
+course_url: https://www.datacamp.com/courses/time-series-analysis-in-tableau
+campus_base_url: https://www.datacamp.com/campus/courses/time-series-analysis-in-tableau
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 3
+language: en

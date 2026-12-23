@@ -1,0 +1,8 @@
+slug: case-studies-network-analysis-in-r
+title: 'Case Studies: Network Analysis in R'
+course_code: 6039
+course_url: https://www.datacamp.com/courses/case-studies-network-analysis-in-r
+campus_base_url: https://www.datacamp.com/campus/courses/case-studies-network-analysis-in-r
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

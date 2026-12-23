@@ -1,0 +1,8 @@
+slug: big-data-fundamentals-with-pyspark
+title: Big Data Fundamentals with PySpark
+course_code: 13023
+course_url: https://www.datacamp.com/courses/big-data-fundamentals-with-pyspark
+campus_base_url: https://www.datacamp.com/campus/courses/big-data-fundamentals-with-pyspark
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

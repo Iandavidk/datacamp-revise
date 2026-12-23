@@ -1,0 +1,8 @@
+slug: data-processing-in-shell
+title: Data Processing in Shell
+course_code: 15878
+course_url: https://www.datacamp.com/courses/data-processing-in-shell
+campus_base_url: https://www.datacamp.com/campus/courses/data-processing-in-shell
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

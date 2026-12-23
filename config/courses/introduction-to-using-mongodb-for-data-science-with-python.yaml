@@ -1,0 +1,8 @@
+slug: introduction-to-using-mongodb-for-data-science-with-python
+title: Introduction to MongoDB in Python
+course_code: 5865
+course_url: https://www.datacamp.com/courses/introduction-to-using-mongodb-for-data-science-with-python
+campus_base_url: https://www.datacamp.com/campus/courses/introduction-to-using-mongodb-for-data-science-with-python
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

@@ -1,0 +1,8 @@
+slug: intermediate-data-visualization-with-ggplot2
+title: Intermediate Data Visualization with ggplot2
+course_code: 20891
+course_url: https://www.datacamp.com/courses/intermediate-data-visualization-with-ggplot2
+campus_base_url: https://www.datacamp.com/campus/courses/intermediate-data-visualization-with-ggplot2
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

@@ -1,0 +1,8 @@
+slug: building-agentic-workflows-with-llamaindex
+title: Building Agentic Workflows with LlamaIndex
+course_code: 42431
+course_url: https://www.datacamp.com/courses/building-agentic-workflows-with-llamaindex
+campus_base_url: https://www.datacamp.com/campus/courses/building-agentic-workflows-with-llamaindex
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 2
+language: en

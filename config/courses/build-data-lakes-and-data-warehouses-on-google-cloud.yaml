@@ -1,0 +1,8 @@
+slug: build-data-lakes-and-data-warehouses-on-google-cloud
+title: Build Data Lakes and Data Warehouses on Google Cloud
+course_code: 52900
+course_url: https://www.datacamp.com/courses/build-data-lakes-and-data-warehouses-on-google-cloud
+campus_base_url: https://www.datacamp.com/campus/courses/build-data-lakes-and-data-warehouses-on-google-cloud
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 7
+language: en

@@ -1,0 +1,8 @@
+slug: inference-for-linear-regression-in-r
+title: Inference for Linear Regression in R
+course_code: 3623
+course_url: https://www.datacamp.com/courses/inference-for-linear-regression-in-r
+campus_base_url: https://www.datacamp.com/campus/courses/inference-for-linear-regression-in-r
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 5
+language: en

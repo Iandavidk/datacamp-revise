@@ -1,0 +1,8 @@
+slug: market-basket-analysis-in-python
+title: Market Basket Analysis in Python
+course_code: 23877
+course_url: https://www.datacamp.com/courses/market-basket-analysis-in-python
+campus_base_url: https://www.datacamp.com/campus/courses/market-basket-analysis-in-python
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

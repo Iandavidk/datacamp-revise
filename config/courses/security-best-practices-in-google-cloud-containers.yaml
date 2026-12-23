@@ -1,0 +1,8 @@
+slug: security-best-practices-in-google-cloud-containers
+title: 'Security Best Practices in Google Cloud: Containers'
+course_code: 63523
+course_url: https://www.datacamp.com/courses/security-best-practices-in-google-cloud-containers
+campus_base_url: https://www.datacamp.com/campus/courses/security-best-practices-in-google-cloud-containers
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 1
+language: en

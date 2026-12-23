@@ -1,0 +1,8 @@
+slug: essential-google-cloud-infrastructure-foundation
+title: 'Essential Google Cloud Infrastructure: Foundation'
+course_code: 52696
+course_url: https://www.datacamp.com/courses/essential-google-cloud-infrastructure-foundation
+campus_base_url: https://www.datacamp.com/campus/courses/essential-google-cloud-infrastructure-foundation
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 5
+language: en

@@ -1,0 +1,8 @@
+slug: google-workspace-end-user-google-drive
+title: 'Google Workspace End User: Google Drive'
+course_code: 53338
+course_url: https://www.datacamp.com/courses/google-workspace-end-user-google-drive
+campus_base_url: https://www.datacamp.com/campus/courses/google-workspace-end-user-google-drive
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 8
+language: en

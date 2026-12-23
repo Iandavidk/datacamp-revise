@@ -1,0 +1,8 @@
+slug: data-visualization-in-knime
+title: Data Visualization in KNIME
+course_code: 39310
+course_url: https://www.datacamp.com/courses/data-visualization-in-knime
+campus_base_url: https://www.datacamp.com/campus/courses/data-visualization-in-knime
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

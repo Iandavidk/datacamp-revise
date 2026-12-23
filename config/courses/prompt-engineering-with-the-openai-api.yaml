@@ -1,0 +1,8 @@
+slug: prompt-engineering-with-the-openai-api
+title: Prompt Engineering with the OpenAI API
+course_code: 33286
+course_url: https://www.datacamp.com/courses/prompt-engineering-with-the-openai-api
+campus_base_url: https://www.datacamp.com/campus/courses/prompt-engineering-with-the-openai-api
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

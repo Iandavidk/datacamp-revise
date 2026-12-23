@@ -1,0 +1,8 @@
+slug: cluster-analysis-in-python
+title: Cluster Analysis in Python
+course_code: 14739
+course_url: https://www.datacamp.com/courses/cluster-analysis-in-python
+campus_base_url: https://www.datacamp.com/campus/courses/cluster-analysis-in-python
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

@@ -1,0 +1,8 @@
+slug: prompt-engineering-with-langchain
+title: Prompt Engineering with LangChain
+course_code: 50152
+course_url: https://www.datacamp.com/courses/prompt-engineering-with-langchain
+campus_base_url: https://www.datacamp.com/campus/courses/prompt-engineering-with-langchain
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 12
+language: en

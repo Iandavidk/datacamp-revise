@@ -1,0 +1,8 @@
+slug: reporting-in-sql
+title: Reporting in SQL
+course_code: 14555
+course_url: https://www.datacamp.com/courses/reporting-in-sql
+campus_base_url: https://www.datacamp.com/campus/courses/reporting-in-sql
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

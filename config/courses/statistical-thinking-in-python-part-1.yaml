@@ -1,0 +1,8 @@
+slug: statistical-thinking-in-python-part-1
+title: Statistical Thinking in Python (Part 1)
+course_code: 1549
+course_url: https://www.datacamp.com/courses/statistical-thinking-in-python-part-1
+campus_base_url: https://www.datacamp.com/campus/courses/statistical-thinking-in-python-part-1
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

@@ -1,0 +1,8 @@
+slug: google-deploy-your-first-agent
+title: 'Google: Deploy Your First Agent'
+course_code: 55046
+course_url: https://www.datacamp.com/courses/google-deploy-your-first-agent
+campus_base_url: https://www.datacamp.com/campus/courses/google-deploy-your-first-agent
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 5
+language: en

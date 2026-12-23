@@ -1,0 +1,8 @@
+slug: software-development-with-cursor
+title: Software Development with Cursor
+course_code: 44547
+course_url: https://www.datacamp.com/courses/software-development-with-cursor
+campus_base_url: https://www.datacamp.com/campus/courses/software-development-with-cursor
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 3
+language: en

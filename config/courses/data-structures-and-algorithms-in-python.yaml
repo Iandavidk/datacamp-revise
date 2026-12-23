@@ -1,0 +1,8 @@
+slug: data-structures-and-algorithms-in-python
+title: Data Structures and Algorithms in Python
+course_code: 29490
+course_url: https://www.datacamp.com/courses/data-structures-and-algorithms-in-python
+campus_base_url: https://www.datacamp.com/campus/courses/data-structures-and-algorithms-in-python
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

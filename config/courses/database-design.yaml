@@ -1,0 +1,8 @@
+slug: database-design
+title: Database Design
+course_code: 21544
+course_url: https://www.datacamp.com/courses/database-design
+campus_base_url: https://www.datacamp.com/campus/courses/database-design
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

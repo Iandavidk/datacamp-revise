@@ -1,0 +1,8 @@
+slug: natural-language-processing-with-spacy
+title: Natural Language Processing with spaCy
+course_code: 31481
+course_url: https://www.datacamp.com/courses/natural-language-processing-with-spacy
+campus_base_url: https://www.datacamp.com/campus/courses/natural-language-processing-with-spacy
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

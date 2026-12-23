@@ -1,0 +1,8 @@
+slug: introduction-to-apache-kafka
+title: Introduction to Apache Kafka
+course_code: 36655
+course_url: https://www.datacamp.com/courses/introduction-to-apache-kafka
+campus_base_url: https://www.datacamp.com/campus/courses/introduction-to-apache-kafka
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 2
+language: en

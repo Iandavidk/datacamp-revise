@@ -1,0 +1,8 @@
+slug: ai-ethics
+title: AI Ethics
+course_code: 32613
+course_url: https://www.datacamp.com/courses/ai-ethics
+campus_base_url: https://www.datacamp.com/campus/courses/ai-ethics
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 3
+language: en

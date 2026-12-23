@@ -1,0 +1,8 @@
+slug: introduction-to-embeddings-with-the-openai-api
+title: Introduction to Embeddings with the OpenAI API
+course_code: 33674
+course_url: https://www.datacamp.com/courses/introduction-to-embeddings-with-the-openai-api
+campus_base_url: https://www.datacamp.com/campus/courses/introduction-to-embeddings-with-the-openai-api
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 3
+language: en

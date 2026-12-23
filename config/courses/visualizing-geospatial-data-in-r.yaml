@@ -1,0 +1,8 @@
+slug: visualizing-geospatial-data-in-r
+title: Visualizing Geospatial Data in R
+course_code: 1816
+course_url: https://www.datacamp.com/courses/visualizing-geospatial-data-in-r
+campus_base_url: https://www.datacamp.com/campus/courses/visualizing-geospatial-data-in-r
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

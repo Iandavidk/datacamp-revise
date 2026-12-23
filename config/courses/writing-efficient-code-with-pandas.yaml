@@ -1,0 +1,8 @@
+slug: writing-efficient-code-with-pandas
+title: Writing Efficient Code with pandas
+course_code: 14630
+course_url: https://www.datacamp.com/courses/writing-efficient-code-with-pandas
+campus_base_url: https://www.datacamp.com/campus/courses/writing-efficient-code-with-pandas
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

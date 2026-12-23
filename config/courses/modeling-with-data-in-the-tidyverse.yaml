@@ -1,0 +1,8 @@
+slug: modeling-with-data-in-the-tidyverse
+title: Modeling with Data in the Tidyverse
+course_code: 5951
+course_url: https://www.datacamp.com/courses/modeling-with-data-in-the-tidyverse
+campus_base_url: https://www.datacamp.com/campus/courses/modeling-with-data-in-the-tidyverse
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

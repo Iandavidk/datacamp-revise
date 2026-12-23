@@ -1,0 +1,8 @@
+slug: intro-to-python-for-data-science
+title: Introduction to Python
+course_code: 735
+course_url: https://www.datacamp.com/courses/intro-to-python-for-data-science
+campus_base_url: https://www.datacamp.com/campus/courses/intro-to-python-for-data-science
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

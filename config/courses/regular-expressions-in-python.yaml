@@ -1,0 +1,8 @@
+slug: regular-expressions-in-python
+title: Regular Expressions in Python
+course_code: 17118
+course_url: https://www.datacamp.com/courses/regular-expressions-in-python
+campus_base_url: https://www.datacamp.com/campus/courses/regular-expressions-in-python
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

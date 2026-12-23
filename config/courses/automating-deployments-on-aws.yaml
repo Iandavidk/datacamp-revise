@@ -1,0 +1,8 @@
+slug: automating-deployments-on-aws
+title: Automating Deployments on AWS
+course_code: 53034
+course_url: https://www.datacamp.com/courses/automating-deployments-on-aws
+campus_base_url: https://www.datacamp.com/campus/courses/automating-deployments-on-aws
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 3
+language: en

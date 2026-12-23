@@ -1,0 +1,8 @@
+slug: introduction-to-python-for-finance
+title: Introduction to Python for Finance
+course_code: 6612
+course_url: https://www.datacamp.com/courses/introduction-to-python-for-finance
+campus_base_url: https://www.datacamp.com/campus/courses/introduction-to-python-for-finance
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 5
+language: en

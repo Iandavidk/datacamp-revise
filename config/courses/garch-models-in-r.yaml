@@ -1,0 +1,8 @@
+slug: garch-models-in-r
+title: GARCH Models in R
+course_code: 9628
+course_url: https://www.datacamp.com/courses/garch-models-in-r
+campus_base_url: https://www.datacamp.com/campus/courses/garch-models-in-r
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

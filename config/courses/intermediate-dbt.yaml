@@ -1,0 +1,8 @@
+slug: intermediate-dbt
+title: Intermediate dbt
+course_code: 39317
+course_url: https://www.datacamp.com/courses/intermediate-dbt
+campus_base_url: https://www.datacamp.com/campus/courses/intermediate-dbt
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 2
+language: en

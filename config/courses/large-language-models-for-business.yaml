@@ -1,0 +1,8 @@
+slug: large-language-models-for-business
+title: Large Language Models for Business
+course_code: 34422
+course_url: https://www.datacamp.com/courses/large-language-models-for-business
+campus_base_url: https://www.datacamp.com/campus/courses/large-language-models-for-business
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 2
+language: en

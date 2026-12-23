@@ -1,0 +1,8 @@
+slug: introduction-to-nosql
+title: Introduction to NoSQL
+course_code: 33848
+course_url: https://www.datacamp.com/courses/introduction-to-nosql
+campus_base_url: https://www.datacamp.com/campus/courses/introduction-to-nosql
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

@@ -1,0 +1,8 @@
+slug: cicd-for-machine-learning
+title: CI/CD for Machine Learning
+course_code: 32695
+course_url: https://www.datacamp.com/courses/cicd-for-machine-learning
+campus_base_url: https://www.datacamp.com/campus/courses/cicd-for-machine-learning
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

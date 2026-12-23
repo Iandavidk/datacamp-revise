@@ -1,0 +1,8 @@
+slug: software-development-with-claude-code
+title: Software Development with Claude Code
+course_code: 47559
+course_url: https://www.datacamp.com/courses/software-development-with-claude-code
+campus_base_url: https://www.datacamp.com/campus/courses/software-development-with-claude-code
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

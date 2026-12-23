@@ -1,0 +1,8 @@
+slug: feature-engineering-with-pyspark
+title: Feature Engineering with PySpark
+course_code: 6249
+course_url: https://www.datacamp.com/courses/feature-engineering-with-pyspark
+campus_base_url: https://www.datacamp.com/campus/courses/feature-engineering-with-pyspark
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

@@ -1,0 +1,8 @@
+slug: mixture-models-in-r
+title: Mixture Models in R
+course_code: 6617
+course_url: https://www.datacamp.com/courses/mixture-models-in-r
+campus_base_url: https://www.datacamp.com/campus/courses/mixture-models-in-r
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

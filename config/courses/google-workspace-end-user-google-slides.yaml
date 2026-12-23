@@ -1,0 +1,8 @@
+slug: google-workspace-end-user-google-slides
+title: 'Google Workspace End User: Google Slides'
+course_code: 53497
+course_url: https://www.datacamp.com/courses/google-workspace-end-user-google-slides
+campus_base_url: https://www.datacamp.com/campus/courses/google-workspace-end-user-google-slides
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 9
+language: en

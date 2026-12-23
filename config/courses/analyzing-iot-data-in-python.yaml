@@ -1,0 +1,8 @@
+slug: analyzing-iot-data-in-python
+title: Analyzing IoT Data in Python
+course_code: 16320
+course_url: https://www.datacamp.com/courses/analyzing-iot-data-in-python
+campus_base_url: https://www.datacamp.com/campus/courses/analyzing-iot-data-in-python
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

@@ -1,0 +1,8 @@
+slug: containerization-and-virtualization-concepts
+title: Containerization and Virtualization Concepts
+course_code: 36462
+course_url: https://www.datacamp.com/courses/containerization-and-virtualization-concepts
+campus_base_url: https://www.datacamp.com/campus/courses/containerization-and-virtualization-concepts
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 2
+language: en

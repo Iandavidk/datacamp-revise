@@ -1,0 +1,8 @@
+slug: power-bi-for-end-users
+title: Power BI for End Users
+course_code: 36279
+course_url: https://www.datacamp.com/courses/power-bi-for-end-users
+campus_base_url: https://www.datacamp.com/campus/courses/power-bi-for-end-users
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

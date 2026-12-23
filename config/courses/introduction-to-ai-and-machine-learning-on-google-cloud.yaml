@@ -1,0 +1,8 @@
+slug: introduction-to-ai-and-machine-learning-on-google-cloud
+title: Introduction to AI and Machine Learning on Google Cloud
+course_code: 52885
+course_url: https://www.datacamp.com/courses/introduction-to-ai-and-machine-learning-on-google-cloud
+campus_base_url: https://www.datacamp.com/campus/courses/introduction-to-ai-and-machine-learning-on-google-cloud
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 6
+language: en

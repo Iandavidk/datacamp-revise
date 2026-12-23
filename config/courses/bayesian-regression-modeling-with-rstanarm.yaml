@@ -1,0 +1,8 @@
+slug: bayesian-regression-modeling-with-rstanarm
+title: Bayesian Regression Modeling with rstanarm
+course_code: 6580
+course_url: https://www.datacamp.com/courses/bayesian-regression-modeling-with-rstanarm
+campus_base_url: https://www.datacamp.com/campus/courses/bayesian-regression-modeling-with-rstanarm
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

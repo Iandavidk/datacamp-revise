@@ -1,0 +1,8 @@
+slug: scaling-and-optimizing-data-pipelines-with-polars
+title: Scaling and Optimizing Data Pipelines with Polars
+course_code: 52698
+course_url: https://www.datacamp.com/courses/scaling-and-optimizing-data-pipelines-with-polars
+campus_base_url: https://www.datacamp.com/campus/courses/scaling-and-optimizing-data-pipelines-with-polars
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

@@ -1,0 +1,8 @@
+slug: intermediate-r-for-finance
+title: Intermediate R for Finance
+course_code: 2659
+course_url: https://www.datacamp.com/courses/intermediate-r-for-finance
+campus_base_url: https://www.datacamp.com/campus/courses/intermediate-r-for-finance
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 5
+language: en

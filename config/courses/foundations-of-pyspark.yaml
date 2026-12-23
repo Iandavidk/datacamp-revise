@@ -1,0 +1,8 @@
+slug: foundations-of-pyspark
+title: Foundations of PySpark
+course_code: 4452
+course_url: https://www.datacamp.com/courses/foundations-of-pyspark
+campus_base_url: https://www.datacamp.com/campus/courses/foundations-of-pyspark
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

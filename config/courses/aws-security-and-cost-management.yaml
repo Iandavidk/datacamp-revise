@@ -1,0 +1,8 @@
+slug: aws-security-and-cost-management
+title: AWS Security and Cost Management Concepts
+course_code: 35908
+course_url: https://www.datacamp.com/courses/aws-security-and-cost-management
+campus_base_url: https://www.datacamp.com/campus/courses/aws-security-and-cost-management
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 3
+language: en

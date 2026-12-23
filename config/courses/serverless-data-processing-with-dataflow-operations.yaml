@@ -1,0 +1,8 @@
+slug: serverless-data-processing-with-dataflow-operations
+title: 'Serverless Data Processing with Dataflow: Operations'
+course_code: 52915
+course_url: https://www.datacamp.com/courses/serverless-data-processing-with-dataflow-operations
+campus_base_url: https://www.datacamp.com/campus/courses/serverless-data-processing-with-dataflow-operations
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 9
+language: en

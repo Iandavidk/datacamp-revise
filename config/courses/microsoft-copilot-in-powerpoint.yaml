@@ -1,0 +1,8 @@
+slug: microsoft-copilot-in-powerpoint
+title: Microsoft Copilot in PowerPoint
+course_code: 44714
+course_url: https://www.datacamp.com/courses/microsoft-copilot-in-powerpoint
+campus_base_url: https://www.datacamp.com/campus/courses/microsoft-copilot-in-powerpoint
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 3
+language: en

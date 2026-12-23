@@ -1,0 +1,8 @@
+slug: introduction-to-google-sheets
+title: Introduction to Google Sheets
+course_code: 29847
+course_url: https://www.datacamp.com/courses/introduction-to-google-sheets
+campus_base_url: https://www.datacamp.com/campus/courses/introduction-to-google-sheets
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 2
+language: en

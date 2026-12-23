@@ -1,0 +1,8 @@
+slug: r-for-sas-users
+title: R For SAS Users
+course_code: 11888
+course_url: https://www.datacamp.com/courses/r-for-sas-users
+campus_base_url: https://www.datacamp.com/campus/courses/r-for-sas-users
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

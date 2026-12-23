@@ -1,0 +1,8 @@
+slug: introduction-to-the-tidyverse
+title: Introduction to the Tidyverse
+course_code: 4914
+course_url: https://www.datacamp.com/courses/introduction-to-the-tidyverse
+campus_base_url: https://www.datacamp.com/campus/courses/introduction-to-the-tidyverse
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

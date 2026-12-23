@@ -1,0 +1,8 @@
+slug: ai-for-marketing
+title: AI for Marketing
+course_code: 44095
+course_url: https://www.datacamp.com/courses/ai-for-marketing
+campus_base_url: https://www.datacamp.com/campus/courses/ai-for-marketing
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 3
+language: en

@@ -1,0 +1,8 @@
+slug: developing-containerized-applications-on-google-cloud
+title: Developing Containerized Applications on Google Cloud
+course_code: 58136
+course_url: https://www.datacamp.com/courses/developing-containerized-applications-on-google-cloud
+campus_base_url: https://www.datacamp.com/campus/courses/developing-containerized-applications-on-google-cloud
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

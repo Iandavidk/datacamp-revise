@@ -1,0 +1,8 @@
+slug: data-management-concepts
+title: Data Management Concepts
+course_code: 34147
+course_url: https://www.datacamp.com/courses/data-management-concepts
+campus_base_url: https://www.datacamp.com/campus/courses/data-management-concepts
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 3
+language: en

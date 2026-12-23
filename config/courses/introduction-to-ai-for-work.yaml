@@ -1,0 +1,8 @@
+slug: introduction-to-ai-for-work
+title: Introduction to AI for Work
+course_code: 44410
+course_url: https://www.datacamp.com/courses/introduction-to-ai-for-work
+campus_base_url: https://www.datacamp.com/campus/courses/introduction-to-ai-for-work
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

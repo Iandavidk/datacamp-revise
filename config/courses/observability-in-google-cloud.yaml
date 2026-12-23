@@ -1,0 +1,8 @@
+slug: observability-in-google-cloud
+title: Observability in Google Cloud
+course_code: 52668
+course_url: https://www.datacamp.com/courses/observability-in-google-cloud
+campus_base_url: https://www.datacamp.com/campus/courses/observability-in-google-cloud
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 7
+language: en

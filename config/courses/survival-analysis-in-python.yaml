@@ -1,0 +1,8 @@
+slug: survival-analysis-in-python
+title: Survival Analysis in Python
+course_code: 25923
+course_url: https://www.datacamp.com/courses/survival-analysis-in-python
+campus_base_url: https://www.datacamp.com/campus/courses/survival-analysis-in-python
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

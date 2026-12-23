@@ -1,0 +1,8 @@
+slug: deploy-and-scale-ai-models-with-cloud-run
+title: Deploy and Scale AI Models with Cloud Run
+course_code: 58125
+course_url: https://www.datacamp.com/courses/deploy-and-scale-ai-models-with-cloud-run
+campus_base_url: https://www.datacamp.com/campus/courses/deploy-and-scale-ai-models-with-cloud-run
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 3
+language: en

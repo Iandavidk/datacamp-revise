@@ -1,0 +1,8 @@
+slug: optimizing-r-code-with-rcpp
+title: Optimizing R Code with Rcpp
+course_code: 3963
+course_url: https://www.datacamp.com/courses/optimizing-r-code-with-rcpp
+campus_base_url: https://www.datacamp.com/campus/courses/optimizing-r-code-with-rcpp
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

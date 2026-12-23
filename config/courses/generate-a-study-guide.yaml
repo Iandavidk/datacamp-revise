@@ -1,0 +1,8 @@
+slug: generate-a-study-guide
+title: Generate a Study Guide
+course_code: 40143
+course_url: https://www.datacamp.com/courses/generate-a-study-guide
+campus_base_url: https://www.datacamp.com/campus/courses/generate-a-study-guide
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 1
+language: en

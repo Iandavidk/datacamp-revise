@@ -1,0 +1,8 @@
+slug: data-visualization-in-tableau
+title: Data Visualization in Tableau
+course_code: 29786
+course_url: https://www.datacamp.com/courses/data-visualization-in-tableau
+campus_base_url: https://www.datacamp.com/campus/courses/data-visualization-in-tableau
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

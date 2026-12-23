@@ -1,0 +1,8 @@
+slug: deploying-ai-into-production-with-fastapi
+title: Deploying AI into Production with FastAPI
+course_code: 40124
+course_url: https://www.datacamp.com/courses/deploying-ai-into-production-with-fastapi
+campus_base_url: https://www.datacamp.com/campus/courses/deploying-ai-into-production-with-fastapi
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

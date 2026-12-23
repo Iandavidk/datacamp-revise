@@ -1,0 +1,8 @@
+slug: designing-forecasting-pipelines-for-production
+title: Designing Forecasting Pipelines for Production
+course_code: 35248
+course_url: https://www.datacamp.com/courses/designing-forecasting-pipelines-for-production
+campus_base_url: https://www.datacamp.com/campus/courses/designing-forecasting-pipelines-for-production
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

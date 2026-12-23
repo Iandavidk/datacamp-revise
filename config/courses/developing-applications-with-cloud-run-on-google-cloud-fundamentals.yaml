@@ -1,0 +1,8 @@
+slug: developing-applications-with-cloud-run-on-google-cloud-fundamentals
+title: 'Developing Applications with Cloud Run on Google Cloud: Fundamentals'
+course_code: 52693
+course_url: https://www.datacamp.com/courses/developing-applications-with-cloud-run-on-google-cloud-fundamentals
+campus_base_url: https://www.datacamp.com/campus/courses/developing-applications-with-cloud-run-on-google-cloud-fundamentals
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 5
+language: en

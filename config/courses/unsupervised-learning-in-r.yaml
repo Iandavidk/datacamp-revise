@@ -1,0 +1,8 @@
+slug: unsupervised-learning-in-r
+title: Unsupervised Learning in R
+course_code: 1815
+course_url: https://www.datacamp.com/courses/unsupervised-learning-in-r
+campus_base_url: https://www.datacamp.com/campus/courses/unsupervised-learning-in-r
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

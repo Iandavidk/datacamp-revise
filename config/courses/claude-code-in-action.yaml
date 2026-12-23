@@ -1,0 +1,8 @@
+slug: claude-code-in-action
+title: Claude Code in Action
+course_code: 53465
+course_url: https://www.datacamp.com/courses/claude-code-in-action
+campus_base_url: https://www.datacamp.com/campus/courses/claude-code-in-action
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

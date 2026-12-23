@@ -1,0 +1,8 @@
+slug: reporting-with-rmarkdown
+title: Reporting with R Markdown
+course_code: 24741
+course_url: https://www.datacamp.com/courses/reporting-with-rmarkdown
+campus_base_url: https://www.datacamp.com/campus/courses/reporting-with-rmarkdown
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

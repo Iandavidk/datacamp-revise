@@ -1,0 +1,8 @@
+slug: building-web-applications-with-shiny-in-r
+title: Building Web Applications with Shiny in R
+course_code: 20680
+course_url: https://www.datacamp.com/courses/building-web-applications-with-shiny-in-r
+campus_base_url: https://www.datacamp.com/campus/courses/building-web-applications-with-shiny-in-r
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

@@ -1,0 +1,8 @@
+slug: reshaping-data-with-tidyr
+title: Reshaping Data with tidyr
+course_code: 25091
+course_url: https://www.datacamp.com/courses/reshaping-data-with-tidyr
+campus_base_url: https://www.datacamp.com/campus/courses/reshaping-data-with-tidyr
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

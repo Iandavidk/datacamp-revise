@@ -1,0 +1,8 @@
+slug: llm-application-evaluation-with-langsmith
+title: LLM Application Evaluation with LangSmith
+course_code: 50151
+course_url: https://www.datacamp.com/courses/llm-application-evaluation-with-langsmith
+campus_base_url: https://www.datacamp.com/campus/courses/llm-application-evaluation-with-langsmith
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 12
+language: en

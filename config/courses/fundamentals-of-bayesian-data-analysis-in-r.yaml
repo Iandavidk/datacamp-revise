@@ -1,0 +1,8 @@
+slug: fundamentals-of-bayesian-data-analysis-in-r
+title: Fundamentals of Bayesian Data Analysis in R
+course_code: 5334
+course_url: https://www.datacamp.com/courses/fundamentals-of-bayesian-data-analysis-in-r
+campus_base_url: https://www.datacamp.com/campus/courses/fundamentals-of-bayesian-data-analysis-in-r
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 5
+language: en

@@ -1,0 +1,8 @@
+slug: understanding-modern-data-architecture
+title: Understanding Modern Data Architecture
+course_code: 32326
+course_url: https://www.datacamp.com/courses/understanding-modern-data-architecture
+campus_base_url: https://www.datacamp.com/campus/courses/understanding-modern-data-architecture
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

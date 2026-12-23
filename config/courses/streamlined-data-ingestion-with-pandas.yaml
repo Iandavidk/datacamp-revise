@@ -1,0 +1,8 @@
+slug: streamlined-data-ingestion-with-pandas
+title: Streamlined Data Ingestion with pandas
+course_code: 16719
+course_url: https://www.datacamp.com/courses/streamlined-data-ingestion-with-pandas
+campus_base_url: https://www.datacamp.com/campus/courses/streamlined-data-ingestion-with-pandas
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

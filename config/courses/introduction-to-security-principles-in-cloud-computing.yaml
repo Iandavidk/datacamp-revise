@@ -1,0 +1,8 @@
+slug: introduction-to-security-principles-in-cloud-computing
+title: Introduction to Security Principles in Cloud Computing
+course_code: 52586
+course_url: https://www.datacamp.com/courses/introduction-to-security-principles-in-cloud-computing
+campus_base_url: https://www.datacamp.com/campus/courses/introduction-to-security-principles-in-cloud-computing
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

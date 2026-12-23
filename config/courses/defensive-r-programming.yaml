@@ -1,0 +1,8 @@
+slug: defensive-r-programming
+title: Defensive R Programming
+course_code: 11700
+course_url: https://www.datacamp.com/courses/defensive-r-programming
+campus_base_url: https://www.datacamp.com/campus/courses/defensive-r-programming
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

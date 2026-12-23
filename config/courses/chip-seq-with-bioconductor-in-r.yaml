@@ -1,0 +1,8 @@
+slug: chip-seq-with-bioconductor-in-r
+title: ChIP-seq with Bioconductor in R
+course_code: 5881
+course_url: https://www.datacamp.com/courses/chip-seq-with-bioconductor-in-r
+campus_base_url: https://www.datacamp.com/campus/courses/chip-seq-with-bioconductor-in-r
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

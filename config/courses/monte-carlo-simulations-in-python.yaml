@@ -1,0 +1,8 @@
+slug: monte-carlo-simulations-in-python
+title: Monte Carlo Simulations in Python
+course_code: 29533
+course_url: https://www.datacamp.com/courses/monte-carlo-simulations-in-python
+campus_base_url: https://www.datacamp.com/campus/courses/monte-carlo-simulations-in-python
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

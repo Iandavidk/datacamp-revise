@@ -1,0 +1,8 @@
+slug: designing-agentic-systems-with-langchain
+title: Designing Agentic Systems with LangChain
+course_code: 37994
+course_url: https://www.datacamp.com/courses/designing-agentic-systems-with-langchain
+campus_base_url: https://www.datacamp.com/campus/courses/designing-agentic-systems-with-langchain
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 3
+language: en

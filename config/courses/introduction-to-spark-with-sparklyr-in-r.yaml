@@ -1,0 +1,8 @@
+slug: introduction-to-spark-with-sparklyr-in-r
+title: Introduction to Spark with sparklyr in R
+course_code: 3309
+course_url: https://www.datacamp.com/courses/introduction-to-spark-with-sparklyr-in-r
+campus_base_url: https://www.datacamp.com/campus/courses/introduction-to-spark-with-sparklyr-in-r
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

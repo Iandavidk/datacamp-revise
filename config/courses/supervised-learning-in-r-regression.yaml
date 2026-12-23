@@ -1,0 +1,8 @@
+slug: supervised-learning-in-r-regression
+title: 'Supervised Learning in R: Regression'
+course_code: 3851
+course_url: https://www.datacamp.com/courses/supervised-learning-in-r-regression
+campus_base_url: https://www.datacamp.com/campus/courses/supervised-learning-in-r-regression
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 5
+language: en

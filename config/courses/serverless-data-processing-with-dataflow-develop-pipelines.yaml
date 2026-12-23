@@ -1,0 +1,8 @@
+slug: serverless-data-processing-with-dataflow-develop-pipelines
+title: 'Serverless Data Processing with Dataflow: Develop Pipelines'
+course_code: 52914
+course_url: https://www.datacamp.com/courses/serverless-data-processing-with-dataflow-develop-pipelines
+campus_base_url: https://www.datacamp.com/campus/courses/serverless-data-processing-with-dataflow-develop-pipelines
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 10
+language: en

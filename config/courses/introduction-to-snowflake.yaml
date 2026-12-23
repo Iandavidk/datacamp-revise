@@ -1,0 +1,8 @@
+slug: introduction-to-snowflake
+title: Introduction to Snowflake
+course_code: 39090
+course_url: https://www.datacamp.com/courses/introduction-to-snowflake
+campus_base_url: https://www.datacamp.com/campus/courses/introduction-to-snowflake
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 2
+language: en

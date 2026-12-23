@@ -1,0 +1,8 @@
+slug: getting-started-with-google-kubernetes-engine
+title: Getting Started with Google Kubernetes Engine
+course_code: 52666
+course_url: https://www.datacamp.com/courses/getting-started-with-google-kubernetes-engine
+campus_base_url: https://www.datacamp.com/campus/courses/getting-started-with-google-kubernetes-engine
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 7
+language: en

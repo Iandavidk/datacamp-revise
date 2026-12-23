@@ -1,0 +1,8 @@
+slug: gen-ai-unlock-foundational-concepts
+title: 'Gen AI: Unlock Foundational Concepts'
+course_code: 52068
+course_url: https://www.datacamp.com/courses/gen-ai-unlock-foundational-concepts
+campus_base_url: https://www.datacamp.com/campus/courses/gen-ai-unlock-foundational-concepts
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

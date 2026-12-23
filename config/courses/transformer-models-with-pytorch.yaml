@@ -1,0 +1,8 @@
+slug: transformer-models-with-pytorch
+title: Transformer Models with PyTorch
+course_code: 39281
+course_url: https://www.datacamp.com/courses/transformer-models-with-pytorch
+campus_base_url: https://www.datacamp.com/campus/courses/transformer-models-with-pytorch
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 2
+language: en

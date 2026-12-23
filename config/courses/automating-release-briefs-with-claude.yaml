@@ -1,0 +1,8 @@
+slug: automating-release-briefs-with-claude
+title: Automating Release Briefs with Claude
+course_code: 62082
+course_url: https://www.datacamp.com/courses/automating-release-briefs-with-claude
+campus_base_url: https://www.datacamp.com/campus/courses/automating-release-briefs-with-claude
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 1
+language: en

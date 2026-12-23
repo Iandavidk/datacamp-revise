@@ -1,0 +1,8 @@
+slug: retrieval-augmented-generation-rag-with-langchain
+title: Retrieval Augmented Generation (RAG) with LangChain
+course_code: 37890
+course_url: https://www.datacamp.com/courses/retrieval-augmented-generation-rag-with-langchain
+campus_base_url: https://www.datacamp.com/campus/courses/retrieval-augmented-generation-rag-with-langchain
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 3
+language: en

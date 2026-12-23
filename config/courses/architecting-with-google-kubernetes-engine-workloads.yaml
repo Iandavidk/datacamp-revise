@@ -1,0 +1,8 @@
+slug: architecting-with-google-kubernetes-engine-workloads
+title: 'Architecting with Google Kubernetes Engine: Workloads'
+course_code: 53610
+course_url: https://www.datacamp.com/courses/architecting-with-google-kubernetes-engine-workloads
+campus_base_url: https://www.datacamp.com/campus/courses/architecting-with-google-kubernetes-engine-workloads
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 6
+language: en

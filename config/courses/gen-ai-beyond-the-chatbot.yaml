@@ -1,0 +1,8 @@
+slug: gen-ai-beyond-the-chatbot
+title: 'Gen AI: Beyond the Chatbot'
+course_code: 52067
+course_url: https://www.datacamp.com/courses/gen-ai-beyond-the-chatbot
+campus_base_url: https://www.datacamp.com/campus/courses/gen-ai-beyond-the-chatbot
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 5
+language: en

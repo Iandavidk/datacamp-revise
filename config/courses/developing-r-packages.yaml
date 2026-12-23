@@ -1,0 +1,8 @@
+slug: developing-r-packages
+title: Developing R Packages
+course_code: 32196
+course_url: https://www.datacamp.com/courses/developing-r-packages
+campus_base_url: https://www.datacamp.com/campus/courses/developing-r-packages
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 4
+language: en

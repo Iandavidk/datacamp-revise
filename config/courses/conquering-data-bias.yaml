@@ -1,0 +1,8 @@
+slug: conquering-data-bias
+title: Conquering Data Bias
+course_code: 36458
+course_url: https://www.datacamp.com/courses/conquering-data-bias
+campus_base_url: https://www.datacamp.com/campus/courses/conquering-data-bias
+slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
+max_chapters: 3
+language: en

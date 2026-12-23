@@ -4,5 +4,5 @@ course_code: 2072
 course_url: https://www.datacamp.com/courses/unsupervised-learning-in-python
 campus_base_url: https://www.datacamp.com/campus/courses/unsupervised-learning-in-python
 slide_pdf_template: https://projector-video-pdf-converter.datacamp.com/{course_code}/chapter{chapter}.pdf
-max_chapters: 12
+max_chapters: 4
 language: en
