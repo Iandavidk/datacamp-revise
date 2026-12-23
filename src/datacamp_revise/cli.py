@@ -7,6 +7,7 @@ import typer
 import yaml
 from datacamp_revise.export.markdown_anki import write_markdown_and_anki
 from datacamp_revise.export.notebooks import generate_course_notebooks
+from datacamp_revise.export.html import build_static_site
 from datacamp_revise.ingest.outline import fetch_course_outline
 from datacamp_revise.ingest.slides import download_and_parse_chapter_slides
 from datacamp_revise.ingest.transcripts import fetch_video_transcript
@@ -95,6 +96,7 @@ def run(
     config_path: Path = typer.Option(Path("config/pipeline.yaml"), "--config", "-c"),
     data_root: Path = typer.Option(Path("data"), "--data-root"),
     output_root: Path = typer.Option(Path("output"), "--output-root"),
+    build_site_output: bool = typer.Option(True, "--build-site/--no-build-site"),
     headless: bool = typer.Option(True, "--headless/--no-headless"),
     provider: str | None = typer.Option(None, "--provider"),
     map_model: str | None = typer.Option(None, "--map-model"),
@@ -115,6 +117,7 @@ def run(
     config_path = _option_value(config_path, Path("config/pipeline.yaml"))
     data_root = _option_value(data_root, Path("data"))
     output_root = _option_value(output_root, Path("output"))
+    build_site_output = _option_value(build_site_output, True)
     headless = _option_value(headless, True)
     provider = _option_value(provider, None)
     map_model = _option_value(map_model, None)
@@ -236,6 +239,12 @@ def run(
     # 4. Export Markdown, Anki CSV, and runnable Jupyter notebooks
     write_markdown_and_anki(course_rev, course_out)
     generate_course_notebooks(course_rev, course_out / "notebooks")
+    if build_site_output:
+        build_static_site(
+            output_root,
+            manifests_dir=manifest_path.parent,
+            site_root=output_root / "site",
+        )
     typer.echo(f"Completed revision artifacts for {manifest.title} -> {course_out}")
 
 
@@ -245,6 +254,7 @@ def batch(
     config_path: Path = typer.Option(Path("config/pipeline.yaml"), "--config", "-c"),
     data_root: Path = typer.Option(Path("data"), "--data-root"),
     output_root: Path = typer.Option(Path("output"), "--output-root"),
+    build_site_output: bool = typer.Option(True, "--build-site/--no-build-site"),
     headless: bool = typer.Option(True, "--headless/--no-headless"),
     provider: str | None = typer.Option(None, "--provider"),
     map_model: str | None = typer.Option(None, "--map-model"),
@@ -266,6 +276,7 @@ def batch(
     config_path = _option_value(config_path, Path("config/pipeline.yaml"))
     data_root = _option_value(data_root, Path("data"))
     output_root = _option_value(output_root, Path("output"))
+    build_site_output = _option_value(build_site_output, True)
     headless = _option_value(headless, True)
     provider = _option_value(provider, None)
     map_model = _option_value(map_model, None)
@@ -280,6 +291,7 @@ def batch(
                 config_path=config_path,
                 data_root=data_root,
                 output_root=output_root,
+                build_site_output=False,
                 headless=headless,
                 provider=provider,
                 map_model=map_model,
@@ -289,9 +301,36 @@ def batch(
             failures += 1
             typer.echo(f"!!! Failed {manifest_file.name}: {exc}", err=True)
 
+    if build_site_output:
+        courses = build_static_site(
+            output_root,
+            manifests_dir=manifests_dir,
+            site_root=output_root / "site",
+        )
+        typer.echo(f"Built HTML site with {len(courses)} course(s) -> {output_root / 'site'}")
+
     if failures:
         typer.echo(f"Batch completed with {failures} failure(s).")
         raise typer.Exit(code=1)
+
+
+@app.command()
+def site(
+    manifests_dir: Path = typer.Option(Path("config/courses"), "--manifests-dir"),
+    output_root: Path = typer.Option(Path("output"), "--output-root"),
+    site_root: Path | None = typer.Option(None, "--site-root"),
+):
+    """Build the static HTML site from completed course artifacts."""
+    manifests_dir = _option_value(manifests_dir, Path("config/courses"))
+    output_root = _option_value(output_root, Path("output"))
+    site_root = _option_value(site_root, None)
+    destination = Path(site_root) if site_root is not None else output_root / "site"
+    courses = build_static_site(
+        output_root,
+        manifests_dir=manifests_dir,
+        site_root=destination,
+    )
+    typer.echo(f"Built HTML site with {len(courses)} course(s) -> {destination}")
 
 
 if __name__ == "__main__":

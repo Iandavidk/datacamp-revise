@@ -15,6 +15,7 @@ The pipeline generates three kinds of output:
 - A **complete chapter study guide** that integrates slide decks and video transcripts into an approximately 20-30 page, 8,000-12,000-word chapter guide with mental models, worked examples, pitfalls, and active recall questions.
 - A **runnable Jupyter notebook** for every chapter.
 - An **Anki CSV** containing concise flashcards with course and chapter tags.
+- A **static HTML website** with a course homepage and clickable course/chapter navigation.
 
 ---
 
@@ -46,6 +47,9 @@ AI provider course synthesis (reduce)
       |
       v
 Markdown + Anki CSV + Jupyter notebooks
+                  |
+                  v
+          Static HTML website
 ```
 
 The pipeline is resilient and resumable:
@@ -144,6 +148,7 @@ Open:
 - `output/developing-python-packages/chapters/`
 - `output/developing-python-packages/notebooks/`
 - `output/developing-python-packages/anki_flashcards.csv`
+- `output/site/index.html`
 
 ---
 
@@ -173,6 +178,7 @@ Options:
 | `--config`, `-c` | `config/pipeline.yaml` | AI provider and model configuration |
 | `--data-root` | `data` | Raw, parsed, and synthesis cache root |
 | `--output-root` | `output` | Generated artifact root |
+| `--build-site` / `--no-build-site` | Enabled | Rebuild the static HTML site after export |
 | `--headless` / `--no-headless` | Headless | Controls the Playwright browser |
 | `--provider` | `gemini` | AI provider: Gemini, OpenAI, Anthropic/Claude, DeepSeek, Kimi, or OpenAI-compatible |
 | `--map-model` | Configured/default | Model used for chapter synthesis |
@@ -188,6 +194,21 @@ The batch command runs each `*.yaml` file in the manifest directory. It accepts
 the same `--config`, `--data-root`, `--output-root`, `--headless`,
 `--provider`, `--map-model`, and `--reduce-model` overrides as `run`. A failed
 course is reported without preventing the remaining manifests from running.
+
+### Build the HTML site from existing artifacts
+
+```powershell
+datacamp-revise site --manifests-dir config/courses --output-root output
+```
+
+Use `--site-root` to select a different destination:
+
+```powershell
+datacamp-revise site --site-root public
+```
+
+The generated homepage is `output/site/index.html`. It is rebuilt only from courses
+that contain `COURSE_REVISION.md` and at least one `chapters/chapter_*.md` file.
 
 ### Show built-in help
 

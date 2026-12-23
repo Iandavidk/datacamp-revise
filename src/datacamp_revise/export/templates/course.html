@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ course.title }} - Revision Guide{% endblock %}
+{% block body %}
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../index.html">Courses</a>
+  <span aria-hidden="true">/</span>
+  <span>{{ course.title }}</span>
+</nav>
+<div class="course-layout">
+  <aside class="sidebar">
+    <h2>Chapters</h2>
+    <nav aria-label="{{ course.title }} chapters">
+      {% for chapter in course.chapter_files %}
+      <a href="chapters/{{ chapter.filename }}">{{ chapter.number }}. {{ chapter.title }}</a>
+      {% endfor %}
+    </nav>
+    <div class="resource-links">
+      {% if course.has_notebooks %}<a href="notebooks/">Notebooks</a>{% endif %}
+      {% if course.has_flashcards %}<a href="anki_flashcards.csv">Anki CSV</a>{% endif %}
+    </div>
+  </aside>
+  <main class="content course-content">
+    {{ revision_html | safe }}
+  </main>
+</div>
+{% endblock %}

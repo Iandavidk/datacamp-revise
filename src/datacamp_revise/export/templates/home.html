@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}DataCamp Revise - Courses{% endblock %}
+{% block body %}
+<main class="container home">
+  <h1>Available courses</h1>
+  <p>Revision guides generated for your configured courses.</p>
+  <label class="search-label" for="course-search">Search courses</label>
+  <input id="course-search" class="search" type="search" placeholder="Course title">
+  <div class="course-grid" id="course-grid">
+    {% for course in courses %}
+    <article class="course-card" data-course-title="{{ course.title | lower }}">
+      <h2><a href="{{ course.slug }}/index.html">{{ course.title }}</a></h2>
+      <p>{{ course.chapter_count }} chapter{% if course.chapter_count != 1 %}s{% endif %}</p>
+      <div class="card-links">
+        <a class="button" href="{{ course.slug }}/index.html">Revision guide</a>
+        {% if course.has_notebooks %}<a href="{{ course.slug }}/notebooks/">Notebooks</a>{% endif %}
+        {% if course.has_flashcards %}<a href="{{ course.slug }}/anki_flashcards.csv">Anki CSV</a>{% endif %}
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% if not courses %}
+  <p class="empty">No completed courses found.</p>
+  {% endif %}
+</main>
+{% endblock %}

@@ -13,6 +13,7 @@ from datacamp_revise.cli import (
     batch,
     load_outline_cache,
     run,
+    site,
     write_outline_cache,
 )
 from datacamp_revise.models import ExerciseItem
@@ -33,6 +34,27 @@ class SourceLayoutTests(unittest.TestCase):
 
 
 class CliBatchTests(unittest.TestCase):
+    def test_site_command_builds_static_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            manifests_dir = root / "config"
+            output_root = root / "output"
+            manifests_dir.mkdir()
+            output_root.mkdir()
+
+            with mock.patch("datacamp_revise.cli.build_static_site", return_value=[] ) as build_mock:
+                site(
+                    manifests_dir=manifests_dir,
+                    output_root=output_root,
+                    site_root=root / "public",
+                )
+
+            build_mock.assert_called_once_with(
+                output_root,
+                manifests_dir=manifests_dir,
+                site_root=root / "public",
+            )
+
     def test_outline_cache_round_trips_versioned_format(self):
         with tempfile.TemporaryDirectory() as tmp:
             cache_path = Path(tmp) / "outline.json"
@@ -96,7 +118,10 @@ class CliBatchTests(unittest.TestCase):
                 if kwargs["manifest_path"].name == "a.yaml":
                     raise RuntimeError("course failed")
 
-            with mock.patch("datacamp_revise.cli.run", side_effect=process) as run_mock:
+            with (
+                mock.patch("datacamp_revise.cli.run", side_effect=process) as run_mock,
+                mock.patch("datacamp_revise.cli.build_static_site", return_value=[]) as build_mock,
+            ):
                 with self.assertRaises(typer.Exit) as exit_context:
                     batch(
                         manifests_dir=manifests_dir,
@@ -111,6 +136,11 @@ class CliBatchTests(unittest.TestCase):
 
             self.assertEqual(exit_context.exception.exit_code, 1)
             self.assertEqual(run_mock.call_count, 2)
+            build_mock.assert_called_once_with(
+                Path("custom-output"),
+                manifests_dir=manifests_dir,
+                site_root=Path("custom-output") / "site",
+            )
             for call in run_mock.call_args_list:
                 kwargs = call.kwargs
                 self.assertEqual(kwargs["config_path"], Path("custom/pipeline.yaml"))

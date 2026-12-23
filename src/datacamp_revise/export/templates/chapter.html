@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Chapter {{ chapter.number }}: {{ chapter.title }} - {{ course.title }}{% endblock %}
+{% block body %}
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+  <a href="../../index.html">Courses</a>
+  <span aria-hidden="true">/</span>
+  <a href="../index.html">{{ course.title }}</a>
+  <span aria-hidden="true">/</span>
+  <span>Chapter {{ chapter.number }}</span>
+</nav>
+<div class="course-layout">
+  <aside class="sidebar">
+    <h2>Chapters</h2>
+    <nav aria-label="{{ course.title }} chapters">
+      {% for item in course.chapter_files %}
+      <a {% if item.filename == chapter.filename %}class="active" aria-current="page"{% endif %} href="{{ item.filename }}">{{ item.number }}. {{ item.title }}</a>
+      {% endfor %}
+    </nav>
+  </aside>
+  <main class="content">
+    {{ chapter_html | safe }}
+    <nav class="chapter-pagination" aria-label="Chapter navigation">
+      {% if previous_chapter %}
+      <a href="{{ previous_chapter.filename }}">Previous: {{ previous_chapter.title }}</a>
+      {% else %}<span></span>{% endif %}
+      {% if next_chapter %}
+      <a href="{{ next_chapter.filename }}">Next: {{ next_chapter.title }}</a>
+      {% else %}<span></span>{% endif %}
+    </nav>
+  </main>
+</div>
+{% endblock %}
