@@ -266,11 +266,15 @@ def discover(
     )
     headless = _option_value(headless, True)
 
-    manifests = discover_datacamp_courses(
-        manifests_dir,
-        starting_url=starting_url,
-        headless=headless,
-    )
+    try:
+        manifests = discover_datacamp_courses(
+            manifests_dir,
+            starting_url=starting_url,
+            headless=headless,
+        )
+    except Exception as exc:
+        typer.echo(f"Course discovery failed: {exc}", err=True)
+        raise typer.Exit(code=1)
     typer.echo(
         f"Generated {len(manifests)} course manifest(s) in {manifests_dir}"
     )

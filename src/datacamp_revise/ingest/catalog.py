@@ -16,6 +16,21 @@ from datacamp_revise.models import CourseManifest
 CATALOG_URL = "https://www.datacamp.com/courses-all"
 COURSE_PATH_RE = re.compile(r"^/courses/([^/?#]+)$")
 CLASSIC_FORMAT_RE = re.compile(r"classic(?:\s*format)?", re.I)
+BROWSER_USER_AGENT = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+    "AppleWebKit/537.36 (KHTML, like Gecko) "
+    "Chrome/131.0.0.0 Safari/537.36"
+)
+
+
+def create_browser_context(browser):
+    """Create a browser context that avoids bot-challenge defaults."""
+    return browser.new_context(
+        user_agent=BROWSER_USER_AGENT,
+        viewport={"width": 1440, "height": 900},
+        locale="en-US",
+        timezone_id="America/New_York",
+    )
 
 
 def normalize_course_url(url: str) -> str:
@@ -106,7 +121,6 @@ def discover_course_urls(
 
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=headless)
-        page = browser.new_page()
         page_number = 1
 
         while True:
@@ -118,14 +132,46 @@ def discover_course_urls(
             page_url = urlunsplit(
                 (parsed.scheme, parsed.netloc, parsed.path, urlencode(query, doseq=True), "")
             )
-            response = page.goto(page_url, wait_until="domcontentloaded", timeout=60_000)
-            if response is not None and response.status >= 400:
-                break
-            page.wait_for_timeout(1_500)
 
-            found = page.evaluate(
-                """() => Array.from(document.querySelectorAll('a[href]'), a => a.href)"""
-            )
+            response = None
+            found = None
+            for attempt in range(3):
+                context = create_browser_context(browser)
+                page = context.new_page()
+                response = page.goto(
+                    page_url,
+                    wait_until="domcontentloaded",
+                    timeout=60_000,
+                )
+                page.wait_for_timeout(3_000)
+
+                status = response.status if response is not None else None
+                if status is not None and status >= 400:
+                    context.close()
+                    if attempt < 2:
+                        continue
+                    raise RuntimeError(
+                        f"DataCamp catalog navigation returned HTTP {status}: {page_url}"
+                    )
+
+                if "Just a moment" in page.title() or "Performing security verification" in page.locator("body").inner_text():
+                    context.close()
+                    if attempt < 2:
+                        continue
+                    raise RuntimeError(
+                        f"DataCamp returned a bot challenge for the catalog: {page_url}"
+                    )
+
+                found = page.evaluate(
+                    """() => Array.from(document.querySelectorAll('a[href]'), a => a.href)"""
+                )
+                context.close()
+                break
+
+            if found is None:
+                raise RuntimeError(
+                    f"DataCamp catalog page could not be loaded: {page_url}"
+                )
             page_course_urls: list[str] = []
             for href in found:
                 course_url = normalize_course_url(href)
@@ -159,14 +205,15 @@ def extract_course_manifest(
 
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=headless)
-        page = browser.new_page()
+        context = create_browser_context(browser)
+        page = context.new_page()
         response = page.goto(canonical_url, wait_until="domcontentloaded", timeout=60_000)
         if response is not None and response.status >= 400:
             browser.close()
             raise RuntimeError(
                 f"DataCamp course navigation returned HTTP {response.status}: {canonical_url}"
             )
-        page.wait_for_timeout(1_500)
+        page.wait_for_timeout(3_000)
 
         switch_to_classic_format(page)
         page.wait_for_timeout(500)
