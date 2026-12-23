@@ -16,7 +16,6 @@ from datacamp_revise.synthesize.llm import (
     synthesize_chapter,
     synthesize_course,
 )
-from pydantic import ValidationError
 from datacamp_revise.synthesize.providers import (
     _strict_json_schema,
     create_text_provider,
@@ -337,13 +336,34 @@ class ProviderFactoryTests(unittest.TestCase):
 
         self.assertFalse(_retry_synthesis(HttpError("not found")))
 
-    def test_validation_errors_are_retried(self):
-        try:
-            ChapterRevision.model_validate({"chapter_number": "not-an-integer"})
-        except ValidationError as exc:
-            self.assertTrue(_retry_synthesis(exc))
-        else:
-            self.fail("Expected a Pydantic ValidationError")
+    def test_transient_http_4xx_errors_are_retried(self):
+        for status_code in (408, 409, 429):
+            with self.subTest(status_code=status_code):
+                class HttpError(Exception):
+                    pass
+
+                error = HttpError("transient request failure")
+                error.status_code = status_code
+                self.assertTrue(_retry_synthesis(error))
+
+    def test_server_errors_are_retried(self):
+        for status_code in (500, 529):
+            with self.subTest(status_code=status_code):
+                class HttpError(Exception):
+                    pass
+
+                error = HttpError("server failure")
+                error.status_code = status_code
+                self.assertTrue(_retry_synthesis(error))
+
+    def test_transient_status_from_response_is_retried(self):
+        class Response:
+            status_code = 429
+
+        class HttpError(Exception):
+            response = Response()
+
+        self.assertTrue(_retry_synthesis(HttpError("rate limited")))
 
     def test_output_truncation_errors_are_not_retried(self):
         truncation_errors = (

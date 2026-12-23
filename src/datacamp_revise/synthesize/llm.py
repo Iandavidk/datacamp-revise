@@ -2,7 +2,6 @@
 from __future__ import annotations
 import json
 from pathlib import Path
-from pydantic import ValidationError
 from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponential
 from datacamp_revise.models import (
     ChapterBundle,
@@ -111,12 +110,14 @@ def _retry_synthesis(exc: BaseException) -> bool:
     if status_code is None:
         response = getattr(exc, "response", None)
         status_code = getattr(response, "status_code", None)
-    if isinstance(status_code, int) and 400 <= status_code < 500:
+    if (
+        isinstance(status_code, int)
+        and status_code not in (408, 409, 429)
+        and 400 <= status_code < 500
+    ):
         return False
     if isinstance(exc, (OutputTruncated, EmptySource)):
         return False
-    if isinstance(exc, ValidationError):
-        return True
     return True
 
 
