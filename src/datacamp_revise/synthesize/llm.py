@@ -101,6 +101,11 @@ def _require_response_text(response: object, revision_type: str) -> str:
 
 def _retry_synthesis(exc: BaseException) -> bool:
     """Retry transient/provider failures, but not an output truncation."""
+    status_code = getattr(exc, "status_code", None)
+    if status_code == 400:
+        return False
+    if " 400 " in f" {exc} " or "bad request" in str(exc).lower():
+        return False
     return not (
         isinstance(exc, RuntimeError)
         and (
@@ -187,6 +192,7 @@ def synthesize_chapter(
     bundle: ChapterBundle,
     cache_path: Path,
     max_vision_slides: int = 8,
+    max_output_tokens: int = DEFAULT_MAX_OUTPUT_TOKENS,
 ) -> ChapterRevision:
     """Execute synthesize chapter.
 
@@ -231,7 +237,7 @@ def synthesize_chapter(
         images=contents,
         temperature=0.2,
         response_schema=ChapterRevision.model_json_schema(),
-        max_tokens=DEFAULT_MAX_OUTPUT_TOKENS,
+        max_tokens=max_output_tokens,
     )
 
     revision = ChapterRevision.model_validate_json(
@@ -254,6 +260,7 @@ def synthesize_course(
     course_code: int,
     chapters: list[ChapterRevision],
     cache_path: Path,
+    max_output_tokens: int = DEFAULT_MAX_OUTPUT_TOKENS,
 ) -> CourseRevision:
     """Execute synthesize course.
 
@@ -293,7 +300,7 @@ CHAPTER SUMMARIES:
         + json.dumps(CourseSummary.model_json_schema()),
         temperature=0.2,
         response_schema=CourseSummary.model_json_schema(),
-        max_tokens=DEFAULT_MAX_OUTPUT_TOKENS,
+        max_tokens=max_output_tokens,
     )
 
     course_summary = CourseSummary.model_validate_json(

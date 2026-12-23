@@ -9,6 +9,45 @@ from typing import Any, Iterable, Protocol, cast
 
 
 DEFAULT_MAX_OUTPUT_TOKENS = 32768
+DEEPSEEK_MAX_OUTPUT_TOKENS = 8192
+GPT_4O_MINI_MAX_OUTPUT_TOKENS = 16384
+
+
+def _effective_max_output_tokens(
+    *,
+    provider: str,
+    model: str,
+    requested: int,
+    configured_limit: int | None,
+) -> int:
+    """Resolve the output-token limit for a provider and model."""
+    if requested <= 0:
+        raise ValueError("max_tokens must be greater than zero")
+
+    limit = requested
+    if configured_limit is not None:
+        if configured_limit <= 0:
+            raise ValueError("max_output_tokens must be greater than zero")
+        limit = min(limit, configured_limit)
+
+    model_lower = model.strip().lower()
+    if provider == "deepseek":
+        limit = min(limit, DEEPSEEK_MAX_OUTPUT_TOKENS)
+    if provider == "openai" and "gpt-4o-mini" in model_lower:
+        limit = min(limit, GPT_4O_MINI_MAX_OUTPUT_TOKENS)
+    return limit
+
+
+def _uses_max_completion_tokens(provider: str, model: str) -> bool:
+    """Return whether a provider's model uses max_completion_tokens."""
+    if provider != "openai":
+        return False
+    model_lower = model.strip().lower()
+    return (
+        model_lower.startswith(("o1", "o3", "o4"))
+        or model_lower.startswith("gpt-")
+        or model_lower.startswith("chatgpt")
+    )
 
 
 def _strict_json_schema(schema: dict) -> dict:
@@ -114,7 +153,7 @@ class TextProvider(Protocol):
 
 class GeminiProvider:
     """The gemini provider type."""
-    def __init__(self, api_key: str):
+    def __init__(self, api_key: str, max_output_tokens: int | None = None):
         """Handle init.
 
         Args:
@@ -123,6 +162,7 @@ class GeminiProvider:
         from google import genai
 
         self._client = genai.Client(api_key=api_key)
+        self.max_output_tokens = max_output_tokens
 
     def generate_text(
         self,
@@ -163,7 +203,12 @@ class GeminiProvider:
         config: dict[str, Any] = {
             "response_mime_type": "application/json",
             "temperature": temperature,
-            "max_output_tokens": max_tokens,
+            "max_output_tokens": _effective_max_output_tokens(
+                provider="gemini",
+                model=model,
+                requested=max_tokens,
+                configured_limit=self.max_output_tokens,
+            ),
         }
         if response_schema is not None:
             config["response_json_schema"] = _strict_json_schema(response_schema)
@@ -181,7 +226,14 @@ class GeminiProvider:
 
 class OpenAICompatibleProvider:
     """The open a i compatible provider type."""
-    def __init__(self, api_key: str, base_url: str | None = None):
+    def __init__(
+        self,
+        api_key: str,
+        base_url: str | None = None,
+        *,
+        provider: str = "openai",
+        max_output_tokens: int | None = None,
+    ):
         """Handle init.
 
         Args:
@@ -198,6 +250,8 @@ class OpenAICompatibleProvider:
                 "OpenAI-compatible providers require the 'openai' package"
             ) from exc
 
+        self.provider = provider
+        self.max_output_tokens = max_output_tokens
         if base_url:
             self._client = OpenAI(api_key=api_key, base_url=base_url)
         else:
@@ -250,14 +304,24 @@ class OpenAICompatibleProvider:
                 },
             }
 
-        response = self._client.chat.completions.create(
+        effective_max_tokens = _effective_max_output_tokens(
+            provider=self.provider,
             model=model,
-            messages=cast(Any, [{"role": "user", "content": content}]),
-            temperature=temperature,
-            response_format=cast(Any, response_format),
-            max_tokens=max_tokens,
-            timeout=300,
+            requested=max_tokens,
+            configured_limit=self.max_output_tokens,
         )
+        request_kwargs: dict[str, Any] = {
+            "model": model,
+            "messages": cast(Any, [{"role": "user", "content": content}]),
+            "temperature": temperature,
+            "response_format": cast(Any, response_format),
+            "timeout": 300,
+        }
+        if _uses_max_completion_tokens(self.provider, model):
+            request_kwargs["max_completion_tokens"] = effective_max_tokens
+        else:
+            request_kwargs["max_tokens"] = effective_max_tokens
+        response = self._client.chat.completions.create(**request_kwargs)
         text = response.choices[0].message.content
         if not isinstance(text, str) or not text.strip():
             raise RuntimeError("Provider returned no text")
@@ -266,7 +330,13 @@ class OpenAICompatibleProvider:
 
 class AnthropicProvider:
     """The anthropic provider type."""
-    def __init__(self, api_key: str, base_url: str = "https://api.anthropic.com"):
+    def __init__(
+        self,
+        api_key: str,
+        base_url: str = "https://api.anthropic.com",
+        *,
+        max_output_tokens: int | None = None,
+    ):
         """Handle init.
 
         Args:
@@ -275,6 +345,7 @@ class AnthropicProvider:
         """
         self.api_key = api_key
         self.base_url = base_url.rstrip("/")
+        self.max_output_tokens = max_output_tokens
 
     def generate_text(
         self,
@@ -326,7 +397,12 @@ class AnthropicProvider:
             },
             json={
                 "model": model,
-                "max_tokens": max_tokens,
+                "max_tokens": _effective_max_output_tokens(
+                    provider="anthropic",
+                    model=model,
+                    requested=max_tokens,
+                    configured_limit=self.max_output_tokens,
+                ),
                 "temperature": temperature,
                 "messages": [{"role": "user", "content": content}],
                 **(
@@ -382,6 +458,7 @@ def create_text_provider(
     *,
     api_key: str | None = None,
     base_url: str | None = None,
+    max_output_tokens: int | None = None,
 ) -> TextProvider:
     """Execute create text provider.
 
@@ -419,21 +496,36 @@ def create_text_provider(
         raise RuntimeError(f"Set {names} before running synthesis.")
 
     if provider == "gemini":
-        return GeminiProvider(key)
+        if max_output_tokens is None:
+            return GeminiProvider(key)
+        return GeminiProvider(key, max_output_tokens=max_output_tokens)
     if provider == "anthropic":
-        return AnthropicProvider(key, base_url or "https://api.anthropic.com")
+        return AnthropicProvider(
+            key,
+            base_url or "https://api.anthropic.com",
+            max_output_tokens=max_output_tokens,
+        )
     if provider == "deepseek":
         return OpenAICompatibleProvider(
             key,
             base_url or "https://api.deepseek.com",
+            provider="deepseek",
+            max_output_tokens=max_output_tokens,
         )
     if provider == "kimi":
         return OpenAICompatibleProvider(
             key,
             base_url or "https://api.moonshot.cn/v1",
+            provider="kimi",
+            max_output_tokens=max_output_tokens,
         )
     if provider in {"openai", "openai_compatible"}:
-        return OpenAICompatibleProvider(key, base_url)
+        return OpenAICompatibleProvider(
+            key,
+            base_url,
+            provider="openai",
+            max_output_tokens=max_output_tokens,
+        )
 
     raise RuntimeError(
         f"Unsupported AI provider '{provider}'. "

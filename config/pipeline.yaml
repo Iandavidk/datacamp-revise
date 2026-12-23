@@ -1,6 +1,8 @@
 provider: gemini
 map_model: gemini-3.5-flash-lite
 reduce_model: gemini-3.5-flash-lite
+# Optional global limit for generated output tokens. Provider/model caps are also applied.
+# max_output_tokens: 16384
 
 # Examples:
 # provider: openai

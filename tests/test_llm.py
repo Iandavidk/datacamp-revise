@@ -9,6 +9,7 @@ from datacamp_revise.models import ChapterBundle, ChapterRevision
 from datacamp_revise.synthesize.llm import (
     _build_chapter_prompt,
     _require_response_text,
+    _retry_synthesis,
     chapter_bundle_has_source_content,
     synthesize_chapter,
     synthesize_course,
@@ -256,6 +257,72 @@ class ProviderFactoryTests(unittest.TestCase):
         self.assertFalse(
             response_format["json_schema"]["schema"]["additionalProperties"]
         )
+
+    def test_gpt4o_mini_uses_completion_limit_and_parameter(self):
+        client = mock.Mock()
+        client.chat.completions.create.return_value.choices = [
+            mock.Mock(message=mock.Mock(content='{"answer":"ok"}'))
+        ]
+
+        with mock.patch("openai.OpenAI", return_value=client):
+            provider = create_text_provider("openai", api_key="test-key")
+
+        provider.generate_text(
+            model="gpt-4o-mini",
+            prompt="Answer",
+            max_tokens=32768,
+        )
+
+        call = client.chat.completions.create.call_args.kwargs
+        self.assertEqual(call["max_completion_tokens"], 16384)
+        self.assertNotIn("max_tokens", call)
+
+    def test_deepseek_uses_8k_limit_and_max_tokens(self):
+        client = mock.Mock()
+        client.chat.completions.create.return_value.choices = [
+            mock.Mock(message=mock.Mock(content='{"answer":"ok"}'))
+        ]
+
+        with mock.patch("openai.OpenAI", return_value=client):
+            provider = create_text_provider("deepseek", api_key="test-key")
+
+        provider.generate_text(
+            model="deepseek-chat",
+            prompt="Answer",
+            max_tokens=32768,
+        )
+
+        call = client.chat.completions.create.call_args.kwargs
+        self.assertEqual(call["max_tokens"], 8192)
+        self.assertNotIn("max_completion_tokens", call)
+
+    def test_configured_output_limit_applies_to_openai(self):
+        client = mock.Mock()
+        client.chat.completions.create.return_value.choices = [
+            mock.Mock(message=mock.Mock(content='{"answer":"ok"}'))
+        ]
+
+        with mock.patch("openai.OpenAI", return_value=client):
+            provider = create_text_provider(
+                "openai",
+                api_key="test-key",
+                max_output_tokens=4096,
+            )
+
+        provider.generate_text(
+            model="gpt-4.1",
+            prompt="Answer",
+            max_tokens=32768,
+        )
+
+        call = client.chat.completions.create.call_args.kwargs
+        self.assertEqual(call["max_completion_tokens"], 4096)
+
+    def test_400_errors_are_not_retried(self):
+        class BadRequestError(Exception):
+            status_code = 400
+
+        self.assertFalse(_retry_synthesis(BadRequestError("bad request")))
 
     def test_gemini_uses_provider_safe_json_schema(self):
         """Gemini uses response_json_schema and inlines Pydantic refs."""

@@ -144,6 +144,7 @@ def run(
         provider_name,
         api_key=llm_cfg.get("api_key"),
         base_url=llm_cfg.get("base_url"),
+        max_output_tokens=llm_cfg.get("max_output_tokens"),
     )
 
     chapter_revisions: list[ChapterRevision] = []
@@ -167,6 +168,7 @@ def run(
             course_code=manifest.course_code,
             bundle=bundle,
             cache_path=course_data / "synthesized" / f"chapter_{ch_num:02d}_study_guide_v2.json",
+            max_output_tokens=llm_cfg.get("max_output_tokens") or 32768,
         )
         chapter_revisions.append(rev)
 
@@ -184,6 +186,7 @@ def run(
         course_code=manifest.course_code,
         chapters=chapter_revisions,
         cache_path=course_data / "synthesized" / "course_summary_study_guide_v2.json",
+        max_output_tokens=llm_cfg.get("max_output_tokens") or 32768,
     )
 
     # 4. Export Markdown, Anki CSV, and runnable Jupyter notebooks
