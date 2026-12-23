@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import base64
 import copy
+import json
 import os
 from dataclasses import dataclass
 from typing import Any, Iterable, Protocol, cast
@@ -218,6 +219,18 @@ class GeminiProvider:
             contents=cast(Any, contents),
             config=cast(Any, config),
         )
+        candidates = getattr(response, "candidates", None)
+        if isinstance(candidates, list):
+            for candidate in candidates:
+                finish_reason = getattr(candidate, "finish_reason", None)
+                reason_name = getattr(finish_reason, "name", None)
+                reason_value = (
+                    reason_name if isinstance(reason_name, str) else str(finish_reason)
+                )
+                if reason_value.strip().upper().rstrip("]").split(".")[-1] == "MAX_TOKENS":
+                    raise RuntimeError(
+                        "Gemini provider stopped because max_tokens was reached"
+                    )
         text = getattr(response, "text", None)
         if not isinstance(text, str) or not text.strip():
             raise RuntimeError("Provider returned no text")
@@ -322,7 +335,15 @@ class OpenAICompatibleProvider:
         else:
             request_kwargs["max_tokens"] = effective_max_tokens
         response = self._client.chat.completions.create(**request_kwargs)
-        text = response.choices[0].message.content
+        if not response.choices:
+            raise RuntimeError("Provider returned no choices")
+        choice = response.choices[0]
+        finish_reason = getattr(choice, "finish_reason", None)
+        if finish_reason == "length":
+            raise RuntimeError(
+                "OpenAI-compatible provider stopped because max_tokens was reached"
+            )
+        text = choice.message.content
         if not isinstance(text, str) or not text.strip():
             raise RuntimeError("Provider returned no text")
         return text
@@ -388,50 +409,105 @@ class AnthropicProvider:
             )
         content.append({"type": "text", "text": prompt})
 
-        response = httpx.post(
+        effective_max_tokens = _effective_max_output_tokens(
+            provider="anthropic",
+            model=model,
+            requested=max_tokens,
+            configured_limit=self.max_output_tokens,
+        )
+        payload: dict[str, Any] = {
+            "model": model,
+            "max_tokens": effective_max_tokens,
+            "temperature": temperature,
+            "messages": [{"role": "user", "content": content}],
+            "stream": True,
+        }
+        if response_schema is not None:
+            payload["output_config"] = {
+                "format": {
+                    "type": "json_schema",
+                    "schema": _strict_json_schema(response_schema),
+                }
+            }
+
+        text_parts: list[str] = []
+        stop_reason: str | None = None
+        event_name: str | None = None
+        data_lines: list[str] = []
+
+        def process_sse_event() -> None:
+            nonlocal stop_reason
+            if not data_lines:
+                return
+            data = "\n".join(data_lines).strip()
+            if not data or data == "[DONE]":
+                return
+            try:
+                event_data = json.loads(data)
+            except json.JSONDecodeError as exc:
+                raise RuntimeError(
+                    f"Anthropic provider returned invalid streaming data: {exc}"
+                ) from exc
+            if not isinstance(event_data, dict):
+                raise RuntimeError(
+                    "Anthropic provider returned invalid streaming event"
+                )
+
+            event_type = event_data.get("type")
+            if event_name == "error" or event_type == "error":
+                error = event_data.get("error")
+                if isinstance(error, dict):
+                    message = error.get("message") or error.get("type")
+                else:
+                    message = str(error) if error else None
+                raise RuntimeError(
+                    f"Anthropic provider error{': ' + str(message) if message else ''}"
+                )
+            if event_type == "content_block_delta":
+                delta = event_data.get("delta")
+                if isinstance(delta, dict) and delta.get("type") == "text_delta":
+                    text = delta.get("text")
+                    if isinstance(text, str):
+                        text_parts.append(text)
+            if event_type == "message_delta":
+                delta = event_data.get("delta")
+                if isinstance(delta, dict):
+                    candidate = delta.get("stop_reason")
+                    if isinstance(candidate, str):
+                        stop_reason = candidate
+
+        with httpx.stream(
+            "POST",
             f"{self.base_url}/v1/messages",
             headers={
                 "x-api-key": self.api_key,
                 "anthropic-version": "2023-06-01",
                 "content-type": "application/json",
             },
-            json={
-                "model": model,
-                "max_tokens": _effective_max_output_tokens(
-                    provider="anthropic",
-                    model=model,
-                    requested=max_tokens,
-                    configured_limit=self.max_output_tokens,
-                ),
-                "temperature": temperature,
-                "messages": [{"role": "user", "content": content}],
-                **(
-                    {
-                        "output_config": {
-                            "format": {
-                                "type": "json_schema",
-                                "schema": _strict_json_schema(response_schema),
-                            }
-                        }
-                    }
-                    if response_schema is not None
-                    else {}
-                ),
-            },
+            json=payload,
             timeout=300,
-        )
-        response.raise_for_status()
-        response_data = response.json()
-        if response_data.get("stop_reason") == "max_tokens":
+        ) as response:
+            response.raise_for_status()
+            for line in response.iter_lines():
+                if not line:
+                    process_sse_event()
+                    event_name = None
+                    data_lines = []
+                    continue
+                if line.startswith(":"):
+                    continue
+                if line.startswith("event:"):
+                    event_name = line[6:].strip()
+                elif line.startswith("data:"):
+                    data_lines.append(line[5:].strip())
+
+            process_sse_event()
+
+        if stop_reason == "max_tokens":
             raise RuntimeError(
                 "Anthropic provider stopped because max_tokens was reached"
             )
-        blocks = response_data.get("content", [])
-        text = "".join(
-            block.get("text", "")
-            for block in blocks
-            if isinstance(block, dict) and block.get("type") == "text"
-        )
+        text = "".join(text_parts)
         if not text.strip():
             raise RuntimeError("Provider returned no text")
         return text

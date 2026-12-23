@@ -324,6 +324,18 @@ class ProviderFactoryTests(unittest.TestCase):
 
         self.assertFalse(_retry_synthesis(BadRequestError("bad request")))
 
+    def test_output_truncation_errors_are_not_retried(self):
+        truncation_errors = (
+            RuntimeError("Gemini provider stopped because max_tokens was reached"),
+            RuntimeError(
+                "OpenAI-compatible provider stopped because max_tokens was reached"
+            ),
+        )
+
+        for error in truncation_errors:
+            with self.subTest(error=str(error)):
+                self.assertFalse(_retry_synthesis(error))
+
     def test_gemini_uses_provider_safe_json_schema(self):
         """Gemini uses response_json_schema and inlines Pydantic refs."""
         client = mock.Mock()
@@ -359,6 +371,40 @@ class ProviderFactoryTests(unittest.TestCase):
         self.assertFalse(strict["additionalProperties"])
         self.assertFalse(strict["properties"]["nested"]["additionalProperties"])
 
+    def test_gemini_detects_max_tokens_finish_reason(self):
+        client = mock.Mock()
+        candidate = mock.Mock()
+        candidate.finish_reason = "MAX_TOKENS"
+        response = mock.Mock(text='{"answer":', candidates=[candidate])
+        client.models.generate_content.return_value = response
+
+        with mock.patch("google.genai.Client", return_value=client):
+            provider = create_text_provider("gemini", api_key="test-key")
+
+        with self.assertRaisesRegex(
+            RuntimeError,
+            "Gemini provider stopped because max_tokens was reached",
+        ):
+            provider.generate_text(model="gemini-test", prompt="Answer")
+
+    def test_openai_detects_length_finish_reason(self):
+        client = mock.Mock()
+        client.chat.completions.create.return_value.choices = [
+            mock.Mock(
+                finish_reason="length",
+                message=mock.Mock(content='{"answer":'),
+            )
+        ]
+
+        with mock.patch("openai.OpenAI", return_value=client):
+            provider = create_text_provider("openai", api_key="test-key")
+
+        with self.assertRaisesRegex(
+            RuntimeError,
+            "OpenAI-compatible provider stopped because max_tokens was reached",
+        ):
+            provider.generate_text(model="openai-test", prompt="Answer")
+
     def test_anthropic_requests_large_structured_output(self):
         """Anthropic requests enough tokens and sends the JSON schema."""
         provider = create_text_provider("anthropic", api_key="test-key")
@@ -381,15 +427,27 @@ class ProviderFactoryTests(unittest.TestCase):
 
         response = mock.Mock()
         response.raise_for_status.return_value = None
-        response.json.return_value = {
-            "stop_reason": "end_turn",
-            "content": [{"type": "text", "text": '{"answer":"ok"}'}],
-        }
+        response.iter_lines.return_value = [
+            "event: message_start",
+            'data: {"type":"message_start","message":{"stop_reason":null}}',
+            "",
+            "event: content_block_delta",
+            'data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"{\\"answer\\""}}',
+            "",
+            "event: content_block_delta",
+            'data: {"type":"content_block_delta","delta":{"type":"text_delta","text":":\\"ok\\"}"}}',
+            "",
+            "event: message_delta",
+            'data: {"type":"message_delta","delta":{"stop_reason":"end_turn"}}',
+            "",
+        ]
 
+        stream_context = mock.MagicMock()
+        stream_context.__enter__.return_value = response
         with mock.patch(
-            "httpx.post",
-            return_value=response,
-        ) as post_mock:
+            "httpx.stream",
+            return_value=stream_context,
+        ) as stream_mock:
             text = provider.generate_text(
                 model="claude-test",
                 prompt="Answer",
@@ -397,9 +455,11 @@ class ProviderFactoryTests(unittest.TestCase):
             )
 
         self.assertEqual(text, '{"answer":"ok"}')
-        payload = post_mock.call_args.kwargs["json"]
+        stream_context.__enter__.assert_called_once_with()
+        payload = stream_mock.call_args.kwargs["json"]
         self.assertEqual(payload["max_tokens"], 32768)
-        self.assertEqual(post_mock.call_args.kwargs["timeout"], 300)
+        self.assertTrue(payload["stream"])
+        self.assertEqual(stream_mock.call_args.kwargs["timeout"], 300)
         self.assertEqual(
             payload["output_config"]["format"]["schema"],
             {
@@ -416,6 +476,29 @@ class ProviderFactoryTests(unittest.TestCase):
                 "additionalProperties": False,
             },
         )
+
+    def test_anthropic_stream_detects_max_tokens_stop(self):
+        """Anthropic streaming reports a max_tokens stop instead of returning partial text."""
+        provider = create_text_provider("anthropic", api_key="test-key")
+        response = mock.MagicMock()
+        response.raise_for_status.return_value = None
+        response.iter_lines.return_value = [
+            "event: content_block_delta",
+            'data: {"type":"content_block_delta","delta":{"type":"text_delta","text":"partial"}}',
+            "",
+            "event: message_delta",
+            'data: {"type":"message_delta","delta":{"stop_reason":"max_tokens"}}',
+            "",
+        ]
+        stream_context = mock.MagicMock()
+        stream_context.__enter__.return_value = response
+
+        with mock.patch("httpx.stream", return_value=stream_context):
+            with self.assertRaisesRegex(
+                RuntimeError,
+                "stopped because max_tokens was reached",
+            ):
+                provider.generate_text(model="claude-test", prompt="Answer")
 
     def test_strict_schema_inlines_refs_and_closes_objects(self):
         schema = {

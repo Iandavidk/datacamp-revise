@@ -104,7 +104,8 @@ def _retry_synthesis(exc: BaseException) -> bool:
     status_code = getattr(exc, "status_code", None)
     if status_code == 400:
         return False
-    if " 400 " in f" {exc} " or "bad request" in str(exc).lower():
+    error_text = str(exc).lower()
+    if " 400 " in f" {exc} " or "bad request" in error_text:
         return False
     return not (
         isinstance(exc, RuntimeError)
