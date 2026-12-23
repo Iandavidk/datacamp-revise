@@ -10,7 +10,7 @@ from datacamp_revise.export.notebooks import generate_course_notebooks
 from datacamp_revise.ingest.outline import fetch_course_outline
 from datacamp_revise.ingest.slides import download_and_parse_chapter_slides
 from datacamp_revise.ingest.transcripts import fetch_video_transcript
-from datacamp_revise.models import ChapterBundle, ChapterRevision, CourseManifest
+from datacamp_revise.models import ChapterBundle, ChapterRevision, CourseManifest, ExerciseItem
 from datacamp_revise.synthesize.llm import (
     chapter_bundle_has_source_content,
     synthesize_chapter,
@@ -22,10 +22,44 @@ load_dotenv()
 
 app = typer.Typer(help="DataCamp revision pipeline: transcripts + slides -> LLM guide + notebooks.")
 
+OUTLINE_CACHE_VERSION = 1
+
 
 def _option_value(value, default):
     """Resolve a Typer default when a command function is called directly."""
     return default if isinstance(value, typer.models.OptionInfo) else value
+
+
+def load_outline_cache(path: Path) -> tuple[list[ExerciseItem], bool]:
+    """Load an outline cache and report whether it uses the legacy format."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or data.get("version") != OUTLINE_CACHE_VERSION:
+        return (
+            [ExerciseItem.model_validate(x) for x in data]
+            if isinstance(data, list)
+            else [],
+            True,
+        )
+
+    items = data.get("items")
+    if not isinstance(items, list):
+        return [], True
+    return [ExerciseItem.model_validate(x) for x in items], False
+
+
+def write_outline_cache(path: Path, items: list[ExerciseItem]) -> None:
+    """Write an outline cache using the current schema."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps(
+            {
+                "version": OUTLINE_CACHE_VERSION,
+                "items": [item.model_dump() for item in items],
+            },
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
 
 
 def load_manifest(path: Path) -> CourseManifest:
@@ -93,18 +127,24 @@ def run(
     # 1. Outline & transcripts
     outline_path = course_data / "raw" / "outline.json"
     if outline_path.exists():
-        from datacamp_revise.models import ExerciseItem
-        items = [ExerciseItem.model_validate(x) for x in json.loads(outline_path.read_text(encoding="utf-8"))]
-        cache_is_legacy = any(item.exercise_type == "unknown" for item in items)
-        if not items or cache_is_legacy:
+        items, cache_is_legacy = load_outline_cache(outline_path)
+        if cache_is_legacy:
+            typer.echo(
+                f"Legacy outline cache at {outline_path}; refetching with Playwright.",
+                err=True,
+            )
             items = fetch_course_outline(manifest, storage_state=storage_state, headless=headless)
-            if items:
-                outline_path.parent.mkdir(parents=True, exist_ok=True)
-                outline_path.write_text(json.dumps([i.model_dump() for i in items], indent=2), encoding="utf-8")
+            write_outline_cache(outline_path, items)
     else:
         items = fetch_course_outline(manifest, storage_state=storage_state, headless=headless)
-        outline_path.parent.mkdir(parents=True, exist_ok=True)
-        outline_path.write_text(json.dumps([i.model_dump() for i in items], indent=2), encoding="utf-8")
+        write_outline_cache(outline_path, items)
+
+    if not items:
+        typer.echo(
+            f"No course outline exercises found in cache for {manifest.title}; "
+            f"versioned cache written to {outline_path}.",
+            err=True,
+        )
 
     chapters_map: dict[int, ChapterBundle] = {}
     for item in items:

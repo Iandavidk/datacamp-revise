@@ -1,4 +1,5 @@
 """Tests for direct and batch CLI invocation behavior."""
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -6,7 +7,15 @@ from unittest import mock
 
 import typer
 
-from datacamp_revise.cli import _option_value, batch, run
+from datacamp_revise.cli import (
+    OUTLINE_CACHE_VERSION,
+    _option_value,
+    batch,
+    load_outline_cache,
+    run,
+    write_outline_cache,
+)
+from datacamp_revise.models import ExerciseItem
 
 
 class SourceLayoutTests(unittest.TestCase):
@@ -24,6 +33,44 @@ class SourceLayoutTests(unittest.TestCase):
 
 
 class CliBatchTests(unittest.TestCase):
+    def test_outline_cache_round_trips_versioned_format(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cache_path = Path(tmp) / "outline.json"
+            item = ExerciseItem(
+                chapter_number=1,
+                chapter_title="Intro",
+                chapter_slug="intro",
+                exercise_index=2,
+                title="Video exercise",
+                exercise_type="video",
+                is_video=True,
+                url="https://example.com/course/ex?ex=2",
+            )
+
+            write_outline_cache(cache_path, [item])
+
+            data = json.loads(cache_path.read_text(encoding="utf-8"))
+            self.assertEqual(data["version"], OUTLINE_CACHE_VERSION)
+            items, is_legacy = load_outline_cache(cache_path)
+            self.assertFalse(is_legacy)
+            self.assertEqual(items, [item])
+
+    def test_legacy_outline_cache_is_detected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cache_path = Path(tmp) / "outline.json"
+            cache_path.write_text(
+                '[{"chapter_number": 1, "chapter_title": "Intro", '
+                '"chapter_slug": "intro", "exercise_index": 1, '
+                '"title": "Legacy", "exercise_type": "unknown", '
+                '"is_video": false, "url": "https://example.com/ex"}]',
+                encoding="utf-8",
+            )
+
+            items, is_legacy = load_outline_cache(cache_path)
+
+            self.assertTrue(is_legacy)
+            self.assertEqual(items[0].exercise_type, "unknown")
+
     def test_option_value_replaces_typer_defaults(self):
         default = Path("config/pipeline.yaml")
         option = typer.Option(default, "--config", "-c")
@@ -101,6 +148,88 @@ class CliBatchTests(unittest.TestCase):
 
             self.assertEqual(exit_context.exception.exit_code, 1)
             provider_mock.assert_called_once()
+            cache_path = root / "data" / "empty-course" / "raw" / "outline.json"
+            cache_data = json.loads(cache_path.read_text(encoding="utf-8"))
+            self.assertEqual(cache_data["version"], OUTLINE_CACHE_VERSION)
+            self.assertEqual(cache_data["items"], [])
+
+    def test_run_does_not_refetch_current_empty_outline_cache(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            manifest_path = root / "course.yaml"
+            manifest_path.write_text(
+                "slug: empty-course\n"
+                "title: Empty Course\n"
+                "course_code: 123\n"
+                "course_url: https://example.com/course\n"
+                "campus_base_url: https://example.com\n"
+                "max_chapters: 0\n",
+                encoding="utf-8",
+            )
+            cache_path = root / "data" / "empty-course" / "raw" / "outline.json"
+            write_outline_cache(cache_path, [])
+
+            with (
+                mock.patch(
+                    "datacamp_revise.cli.fetch_course_outline",
+                ) as fetch_mock,
+                mock.patch("datacamp_revise.cli.create_text_provider"),
+            ):
+                with self.assertRaises(typer.Exit) as exit_context:
+                    run(
+                        manifest_path=manifest_path,
+                        config_path=root / "missing.yaml",
+                        data_root=root / "data",
+                        output_root=root / "output",
+                        headless=True,
+                        provider=None,
+                        map_model=None,
+                        reduce_model=None,
+                    )
+
+            self.assertEqual(exit_context.exception.exit_code, 1)
+            fetch_mock.assert_not_called()
+
+    def test_run_replaces_legacy_empty_fetch_result_with_versioned_cache(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            manifest_path = root / "course.yaml"
+            manifest_path.write_text(
+                "slug: empty-course\n"
+                "title: Empty Course\n"
+                "course_code: 123\n"
+                "course_url: https://example.com/course\n"
+                "campus_base_url: https://example.com\n"
+                "max_chapters: 0\n",
+                encoding="utf-8",
+            )
+            cache_path = root / "data" / "empty-course" / "raw" / "outline.json"
+            cache_path.parent.mkdir(parents=True)
+            cache_path.write_text("[]", encoding="utf-8")
+
+            with (
+                mock.patch(
+                    "datacamp_revise.cli.fetch_course_outline",
+                    return_value=[],
+                ) as fetch_mock,
+                mock.patch("datacamp_revise.cli.create_text_provider"),
+            ):
+                with self.assertRaises(typer.Exit):
+                    run(
+                        manifest_path=manifest_path,
+                        config_path=root / "missing.yaml",
+                        data_root=root / "data",
+                        output_root=root / "output",
+                        headless=True,
+                        provider=None,
+                        map_model=None,
+                        reduce_model=None,
+                    )
+
+            fetch_mock.assert_called_once()
+            cache_data = json.loads(cache_path.read_text(encoding="utf-8"))
+            self.assertEqual(cache_data["version"], OUTLINE_CACHE_VERSION)
+            self.assertEqual(cache_data["items"], [])
 
 
 if __name__ == "__main__":
