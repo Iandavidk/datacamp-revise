@@ -3,6 +3,7 @@ from __future__ import annotations
 import re
 from urllib.parse import parse_qs, urljoin, urlsplit, urlunsplit
 from playwright.sync_api import sync_playwright
+from datacamp_revise.ingest.catalog import switch_to_classic_format
 from datacamp_revise.models import CourseManifest, ExerciseItem
 
 
@@ -145,6 +146,9 @@ def fetch_course_outline(
             raise RuntimeError(
                 f"DataCamp course navigation returned HTTP {response.status}: {public_course_url}"
             )
+
+        switch_to_classic_format(page)
+        page.wait_for_timeout(500)
 
         raw_exercises = page.evaluate("""() => {
                 const results = [];

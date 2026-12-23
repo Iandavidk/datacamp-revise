@@ -11,6 +11,7 @@ from datacamp_revise.export.html import build_static_site
 from datacamp_revise.ingest.outline import fetch_course_outline
 from datacamp_revise.ingest.slides import download_and_parse_chapter_slides
 from datacamp_revise.ingest.transcripts import fetch_video_transcript
+from datacamp_revise.ingest.catalog import discover_datacamp_courses
 from datacamp_revise.models import ChapterBundle, ChapterRevision, CourseManifest, ExerciseItem
 from datacamp_revise.synthesize.llm import (
     chapter_bundle_has_source_content,
@@ -246,6 +247,33 @@ def run(
             site_root=output_root / "site",
         )
     typer.echo(f"Completed revision artifacts for {manifest.title} -> {course_out}")
+
+
+@app.command()
+def discover(
+    manifests_dir: Path = typer.Option(Path("config/courses"), "--manifests-dir"),
+    starting_url: str = typer.Option(
+        "https://www.datacamp.com/courses-all",
+        "--starting-url",
+    ),
+    headless: bool = typer.Option(True, "--headless/--no-headless"),
+):
+    """Crawl the DataCamp catalog and generate course manifest YAML files."""
+    manifests_dir = _option_value(manifests_dir, Path("config/courses"))
+    starting_url = _option_value(
+        starting_url,
+        "https://www.datacamp.com/courses-all",
+    )
+    headless = _option_value(headless, True)
+
+    manifests = discover_datacamp_courses(
+        manifests_dir,
+        starting_url=starting_url,
+        headless=headless,
+    )
+    typer.echo(
+        f"Generated {len(manifests)} course manifest(s) in {manifests_dir}"
+    )
 
 
 @app.command()

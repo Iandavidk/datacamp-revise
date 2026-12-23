@@ -1,6 +1,7 @@
 """Test ingest functionality."""
 import unittest
 
+from datacamp_revise.ingest.catalog import extract_course_code, normalize_course_url
 from datacamp_revise.ingest.outline import (
     exercise_index_from_url,
     infer_exercise_type,
@@ -15,6 +16,34 @@ from datacamp_revise.ingest.transcripts import (
 
 class IngestUrlTests(unittest.TestCase):
     """The ingest url tests type."""
+    def test_normalizes_and_filters_catalog_course_urls(self):
+        self.assertEqual(
+            normalize_course_url("/courses/intermediate-dax-in-power-bi"),
+            "https://www.datacamp.com/courses/intermediate-dax-in-power-bi",
+        )
+        self.assertEqual(
+            normalize_course_url("https://www.datacamp.com/campus/courses/example"),
+            "",
+        )
+        self.assertEqual(
+            normalize_course_url("https://www.datacamp.com/courses-all?page=2"),
+            "",
+        )
+
+    def test_extracts_course_code_from_structured_data_or_svg_markup(self):
+        html = (
+            '<script type="application/ld+json">'
+            '{"@type":"Course","identifier":"course-29092"}'
+            "</script>"
+        )
+        self.assertEqual(extract_course_code(html), 29092)
+        self.assertEqual(
+            extract_course_code(
+                '<svg><mask id="course-36306-traditional-statement-frame-mask-0"></mask></svg>'
+            ),
+            36306,
+        )
+
     def test_normalizes_app_course_url_to_www(self):
         """Execute test normalizes app course url to www.
         """

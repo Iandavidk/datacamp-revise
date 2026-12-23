@@ -184,6 +184,17 @@ Options:
 | `--map-model` | Configured/default | Model used for chapter synthesis |
 | `--reduce-model` | Configured/map model | Model used for course synthesis |
 
+### Discover all course manifests
+
+```powershell
+datacamp-revise discover --manifests-dir config/courses
+```
+
+The discovery command pages through `https://www.datacamp.com/courses-all`,
+visits each course, switches to **Classic Format** when that toggle is present,
+and writes one YAML manifest per course. Use `--no-headless` to watch the browser
+for debugging.
+
 ### Process every course manifest
 
 ```powershell

@@ -11,6 +11,7 @@ from datacamp_revise.cli import (
     OUTLINE_CACHE_VERSION,
     _option_value,
     batch,
+    discover,
     load_outline_cache,
     run,
     site,
@@ -34,6 +35,26 @@ class SourceLayoutTests(unittest.TestCase):
 
 
 class CliBatchTests(unittest.TestCase):
+    def test_discover_generates_catalog_manifests(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            manifests_dir = Path(tmp) / "courses"
+            manifest = mock.Mock()
+            with mock.patch(
+                "datacamp_revise.cli.discover_datacamp_courses",
+                return_value=[manifest],
+            ) as discover_mock:
+                discover(
+                    manifests_dir=manifests_dir,
+                    starting_url="https://www.datacamp.com/courses-all",
+                    headless=False,
+                )
+
+            discover_mock.assert_called_once_with(
+                manifests_dir,
+                starting_url="https://www.datacamp.com/courses-all",
+                headless=False,
+            )
+
     def test_site_command_builds_static_output(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
