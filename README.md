@@ -210,6 +210,15 @@ datacamp-revise site --site-root public
 The generated homepage is `output/site/index.html`. It is rebuilt only from courses
 that contain `COURSE_REVISION.md` and at least one `chapters/chapter_*.md` file.
 
+Serve the static site locally:
+
+```powershell
+python -m http.server 8000 --directory output/site
+```
+
+Open `http://localhost:8000/unsupervised-learning-in-python/` to view the
+Unsupervised Learning in Python revision site.
+
 ### Show built-in help
 
 ```powershell
