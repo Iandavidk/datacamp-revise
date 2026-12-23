@@ -361,6 +361,30 @@ class ProviderFactoryTests(unittest.TestCase):
         self.assertEqual(call["max_completion_tokens"], 16384)
         self.assertNotIn("max_tokens", call)
 
+    def test_openai_compatible_does_not_apply_openai_model_heuristics(self):
+        client = mock.Mock()
+        client.chat.completions.create.return_value.choices = [
+            mock.Mock(message=mock.Mock(content='{"answer":"ok"}'))
+        ]
+
+        with mock.patch("openai.OpenAI", return_value=client):
+            provider = create_text_provider(
+                "openai_compatible",
+                api_key="test-key",
+                base_url="https://example.test/v1",
+            )
+
+        provider.generate_text(
+            model="gpt-4o-mini",
+            prompt="Answer",
+            max_tokens=32768,
+        )
+
+        call = client.chat.completions.create.call_args.kwargs
+        self.assertEqual(call["max_tokens"], 32768)
+        self.assertNotIn("max_completion_tokens", call)
+        self.assertEqual(call["response_format"], {"type": "json_object"})
+
     def test_deepseek_uses_8k_limit_and_max_tokens(self):
         client = mock.Mock()
         client.chat.completions.create.return_value.choices = [
