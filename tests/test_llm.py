@@ -173,10 +173,14 @@ class CourseSynthesisTests(unittest.TestCase):
                 cache_path=Path(tmp) / "course.json",
             )
 
-        schema = provider.kwargs["response_schema"]
+        provider_kwargs = provider.kwargs
+        if provider_kwargs is None:
+            self.fail("generate_text was not called")
+
+        schema = provider_kwargs["response_schema"]
         self.assertNotIn("chapters", schema["properties"])
         self.assertNotIn("chapter_number", json.dumps(schema))
-        self.assertEqual(provider.kwargs["max_tokens"], 32768)
+        self.assertEqual(provider_kwargs["max_tokens"], 32768)
         self.assertEqual(result.chapters, [chapter])
         self.assertEqual(result.executive_summary, "Summary")
         self.assertEqual(result.cheatsheet_markdown, "Cheatsheet")
