@@ -177,7 +177,7 @@ def run(
             f"No source material found for {manifest.title}; no LLM synthesis or export was run.",
             err=True,
         )
-        return
+        raise typer.Exit(code=1)
 
     course_rev = synthesize_course(
         client=client,
@@ -247,6 +247,7 @@ def batch(
 
     if failures:
         typer.echo(f"Batch completed with {failures} failure(s).")
+        raise typer.Exit(code=1)
 
 
 if __name__ == "__main__":

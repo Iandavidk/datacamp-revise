@@ -6,7 +6,7 @@ from unittest import mock
 
 import typer
 
-from datacamp_revise.cli import _option_value, batch
+from datacamp_revise.cli import _option_value, batch, run
 
 
 class SourceLayoutTests(unittest.TestCase):
@@ -42,17 +42,19 @@ class CliBatchTests(unittest.TestCase):
                     raise RuntimeError("course failed")
 
             with mock.patch("datacamp_revise.cli.run", side_effect=process) as run_mock:
-                batch(
-                    manifests_dir=manifests_dir,
-                    config_path=Path("custom/pipeline.yaml"),
-                    data_root=Path("custom-data"),
-                    output_root=Path("custom-output"),
-                    headless=False,
-                    provider="openai",
-                    map_model="map-model",
-                    reduce_model="reduce-model",
-                )
+                with self.assertRaises(typer.Exit) as exit_context:
+                    batch(
+                        manifests_dir=manifests_dir,
+                        config_path=Path("custom/pipeline.yaml"),
+                        data_root=Path("custom-data"),
+                        output_root=Path("custom-output"),
+                        headless=False,
+                        provider="openai",
+                        map_model="map-model",
+                        reduce_model="reduce-model",
+                    )
 
+            self.assertEqual(exit_context.exception.exit_code, 1)
             self.assertEqual(run_mock.call_count, 2)
             for call in run_mock.call_args_list:
                 kwargs = call.kwargs
@@ -63,6 +65,42 @@ class CliBatchTests(unittest.TestCase):
                 self.assertEqual(kwargs["provider"], "openai")
                 self.assertEqual(kwargs["map_model"], "map-model")
                 self.assertEqual(kwargs["reduce_model"], "reduce-model")
+
+    def test_run_signals_failure_when_no_chapter_has_source_material(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            manifest_path = root / "course.yaml"
+            manifest_path.write_text(
+                "slug: empty-course\n"
+                "title: Empty Course\n"
+                "course_code: 123\n"
+                "course_url: https://example.com/course\n"
+                "campus_base_url: https://example.com\n"
+                "max_chapters: 0\n",
+                encoding="utf-8",
+            )
+
+            with (
+                mock.patch(
+                    "datacamp_revise.cli.fetch_course_outline",
+                    return_value=[],
+                ),
+                mock.patch("datacamp_revise.cli.create_text_provider") as provider_mock,
+            ):
+                with self.assertRaises(typer.Exit) as exit_context:
+                    run(
+                        manifest_path=manifest_path,
+                        config_path=root / "missing.yaml",
+                        data_root=root / "data",
+                        output_root=root / "output",
+                        headless=True,
+                        provider=None,
+                        map_model=None,
+                        reduce_model=None,
+                    )
+
+            self.assertEqual(exit_context.exception.exit_code, 1)
+            provider_mock.assert_called_once()
 
 
 if __name__ == "__main__":
