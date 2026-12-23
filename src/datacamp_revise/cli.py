@@ -49,6 +49,9 @@ def load_outline_cache(path: Path) -> tuple[list[ExerciseItem], bool]:
 
 def write_outline_cache(path: Path, items: list[ExerciseItem]) -> None:
     """Write an outline cache using the current schema."""
+    if not items:
+        return
+
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
         json.dumps(
@@ -128,9 +131,10 @@ def run(
     outline_path = course_data / "raw" / "outline.json"
     if outline_path.exists():
         items, cache_is_legacy = load_outline_cache(outline_path)
-        if cache_is_legacy:
+        if cache_is_legacy or not items:
+            reason = "Legacy outline cache" if cache_is_legacy else "Empty outline cache"
             typer.echo(
-                f"Legacy outline cache at {outline_path}; refetching with Playwright.",
+                f"{reason} at {outline_path}; refetching with Playwright.",
                 err=True,
             )
             items = fetch_course_outline(manifest, storage_state=storage_state, headless=headless)
@@ -141,8 +145,8 @@ def run(
 
     if not items:
         typer.echo(
-            f"No course outline exercises found in cache for {manifest.title}; "
-            f"versioned cache written to {outline_path}.",
+            f"No course outline exercises found for {manifest.title}; "
+            f"the outline was not cached.",
             err=True,
         )
 

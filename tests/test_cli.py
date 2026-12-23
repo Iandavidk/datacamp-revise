@@ -71,6 +71,14 @@ class CliBatchTests(unittest.TestCase):
             self.assertTrue(is_legacy)
             self.assertEqual(items[0].exercise_type, "unknown")
 
+    def test_write_outline_cache_does_not_write_empty_items(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cache_path = Path(tmp) / "outline.json"
+
+            write_outline_cache(cache_path, [])
+
+            self.assertFalse(cache_path.exists())
+
     def test_option_value_replaces_typer_defaults(self):
         default = Path("config/pipeline.yaml")
         option = typer.Option(default, "--config", "-c")
@@ -149,11 +157,9 @@ class CliBatchTests(unittest.TestCase):
             self.assertEqual(exit_context.exception.exit_code, 1)
             provider_mock.assert_called_once()
             cache_path = root / "data" / "empty-course" / "raw" / "outline.json"
-            cache_data = json.loads(cache_path.read_text(encoding="utf-8"))
-            self.assertEqual(cache_data["version"], OUTLINE_CACHE_VERSION)
-            self.assertEqual(cache_data["items"], [])
+            self.assertFalse(cache_path.exists())
 
-    def test_run_does_not_refetch_current_empty_outline_cache(self):
+    def test_run_refetches_current_empty_outline_cache(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             manifest_path = root / "course.yaml"
@@ -167,11 +173,16 @@ class CliBatchTests(unittest.TestCase):
                 encoding="utf-8",
             )
             cache_path = root / "data" / "empty-course" / "raw" / "outline.json"
-            write_outline_cache(cache_path, [])
+            cache_path.parent.mkdir(parents=True)
+            cache_path.write_text(
+                json.dumps({"version": OUTLINE_CACHE_VERSION, "items": []}),
+                encoding="utf-8",
+            )
 
             with (
                 mock.patch(
                     "datacamp_revise.cli.fetch_course_outline",
+                    return_value=[],
                 ) as fetch_mock,
                 mock.patch("datacamp_revise.cli.create_text_provider"),
             ):
@@ -188,9 +199,12 @@ class CliBatchTests(unittest.TestCase):
                     )
 
             self.assertEqual(exit_context.exception.exit_code, 1)
-            fetch_mock.assert_not_called()
+            fetch_mock.assert_called_once()
+            cache_data = json.loads(cache_path.read_text(encoding="utf-8"))
+            self.assertEqual(cache_data["version"], OUTLINE_CACHE_VERSION)
+            self.assertEqual(cache_data["items"], [])
 
-    def test_run_replaces_legacy_empty_fetch_result_with_versioned_cache(self):
+    def test_run_does_not_replace_legacy_cache_when_fetch_is_empty(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             manifest_path = root / "course.yaml"
@@ -228,8 +242,7 @@ class CliBatchTests(unittest.TestCase):
 
             fetch_mock.assert_called_once()
             cache_data = json.loads(cache_path.read_text(encoding="utf-8"))
-            self.assertEqual(cache_data["version"], OUTLINE_CACHE_VERSION)
-            self.assertEqual(cache_data["items"], [])
+            self.assertEqual(cache_data, [])
 
 
 if __name__ == "__main__":
