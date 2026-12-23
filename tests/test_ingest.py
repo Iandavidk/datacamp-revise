@@ -82,6 +82,29 @@ class IngestUrlTests(unittest.TestCase):
         self.assertEqual(infer_exercise_type(quiz_row), "non-video")
         self.assertEqual(infer_exercise_type(unknown_row), "non-video")
 
+    def test_does_not_infer_video_from_course_slug_or_unrelated_title(self):
+        self.assertEqual(
+            infer_exercise_type(
+                {
+                    "text": "Introduction",
+                    "href": (
+                        "https://www.datacamp.com/campus/courses/"
+                        "video-processing-in-python/introduction?ex=1"
+                    ),
+                }
+            ),
+            "non-video",
+        )
+        self.assertEqual(
+            infer_exercise_type(
+                {
+                    "text": "Video game sales",
+                    "href": "https://www.datacamp.com/campus/courses/data-analysis?ex=2",
+                }
+            ),
+            "non-video",
+        )
+
     def test_detects_login_redirects(self):
         """Execute test detects login redirects.
         """

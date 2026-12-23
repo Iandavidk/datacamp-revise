@@ -56,8 +56,7 @@ def exercise_index_from_url(url: str) -> int | None:
 
 def infer_exercise_type(row: dict) -> str:
     """Infer an exercise type from outline metadata and URL hints."""
-    values = []
-    for key in (
+    metadata_keys = (
         "exerciseType",
         "exercise_type",
         "type",
@@ -65,25 +64,53 @@ def infer_exercise_type(row: dict) -> str:
         "icon",
         "className",
         "dataType",
-        "text",
-        "ariaLabel",
-        "href",
-    ):
-        value = row.get(key)
-        if value:
-            values.append(str(value).lower())
+    )
+    metadata = " ".join(
+        str(row[key]).lower()
+        for key in metadata_keys
+        if row.get(key)
+    )
 
-    combined = " ".join(values)
-    if re.search(r"(?:^|[^a-z])video(?:[^a-z]|$)|video[_-]?exercise", combined):
-        return "video"
+    # Explicit exercise metadata is the most reliable signal.
+    if re.search(r"(?:coding|code[_ -]?exercise)", metadata):
+        return "coding"
     if re.search(
-        r"(?:coding|code[_ -]?exercise|multiple[_ -]?choice|quiz|tab[_ -]?exercise"
+        r"(?:multiple[_ -]?choice|quiz|tab[_ -]?exercise"
         r"|drag[_ -]?and[_ -]?drop|fill[_ -]?in[_ -]?the[_ -]?blank)",
-        combined,
+        metadata,
     ):
-        return "coding" if re.search(r"\b(?:coding|code)\b", combined) else "non-video"
-    if re.search(r"/video(?:/|$|\\?)", str(row.get("href") or "").lower()):
+        return "non-video"
+    if re.search(r"(^|[^a-z])video([^a-z]|$)", metadata):
         return "video"
+
+    # Titles and accessible labels are only used for explicit exercise
+    # descriptions. A word such as "video" in an unrelated title is not enough.
+    text = " ".join(
+        str(row[key]).lower()
+        for key in ("text", "ariaLabel")
+        if row.get(key)
+    )
+    if re.search(r"(?:\bcoding\b|\bcode[_ -]?exercise\b)", text):
+        return "coding"
+    if re.search(
+        r"(?:multiple[_ -]?choice|\bquiz\b|\btab[_ -]?exercise\b"
+        r"|\bdrag[_ -]?and[_ -]?drop\b|\bfill[_ -]?in[_ -]?the[_ -]?blank\b)",
+        text,
+    ):
+        return "non-video"
+    if re.search(r"\bvideo[_ -]?(?:exercise|lesson)\b", text):
+        return "video"
+
+    # Match an actual video path segment, not arbitrary words in the course slug.
+    href = str(row.get("href") or "").strip()
+    if href:
+        path = urlsplit(href).path.lower()
+        if any(
+            re.fullmatch(r"video(?:[_-]?exercise)?", segment)
+            for segment in path.split("/")
+        ):
+            return "video"
+
     return "non-video"
 
 
