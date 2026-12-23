@@ -125,6 +125,9 @@ def _build_chapter_prompt(
     course_title: str,
     course_code: int,
     bundle: ChapterBundle,
+    max_output_tokens: int = DEFAULT_MAX_OUTPUT_TOKENS,
+    client: TextProvider | None = None,
+    model: str | None = None,
 ) -> str:
     """Handle build chapter prompt.
 
@@ -136,12 +139,24 @@ def _build_chapter_prompt(
     Returns:
         str: The operation result.
     """
+    effective_output_tokens = max_output_tokens
+    if client is not None and model is not None:
+        resolver = getattr(client, "effective_max_output_tokens", None)
+        if callable(resolver):
+            effective_output_tokens = resolver(model, max_output_tokens)
+
+    # Leave room in the JSON response for required fields and escaping.  A
+    # conservative cap of 12,000 words preserves the existing target for
+    # providers with large output windows.
+    word_budget = min(12000, max(1000, int(effective_output_tokens * 0.55)))
+    word_minimum = max(750, int(word_budget * 0.75))
+
     return f"""
 You are creating a complete, exam-grade study guide for DataCamp course "{course_title}"
 (code {course_code}), Chapter {bundle.chapter_number}: "{bundle.chapter_title}".
 
 Use BOTH the slide deck and video transcripts. Integrate their explanations into one
-coherent chapter of approximately 20-30 printed pages (roughly 8,000-12,000 words).
+coherent chapter targeting approximately {word_minimum:,}-{word_budget:,} words.
 Do not produce a short revision summary. Build the guide from the supplied material so
 a student can study this chapter comprehensively without needing to rewatch the videos
 or open the slides.
@@ -225,7 +240,14 @@ def synthesize_chapter(
     if cache_path.exists():
         return ChapterRevision.model_validate_json(cache_path.read_text(encoding="utf-8"))
 
-    prompt = _build_chapter_prompt(course_title, course_code, bundle)
+    prompt = _build_chapter_prompt(
+        course_title,
+        course_code,
+        bundle,
+        max_output_tokens=max_output_tokens,
+        client=client,
+        model=model,
+    )
 
     contents: list[ImageInput] = []
     vision_attached = 0

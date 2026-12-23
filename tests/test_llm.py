@@ -130,11 +130,47 @@ class ChapterPromptTests(unittest.TestCase):
 
         prompt = _build_chapter_prompt("Test Course", 123, bundle)
 
-        self.assertIn("20-30 printed pages", prompt)
-        self.assertIn("8,000-12,000 words", prompt)
+        self.assertIn("9,000-12,000 words", prompt)
         self.assertIn("slide deck and video transcripts", prompt)
         self.assertIn("study_guide_markdown", prompt)
         self.assertIn("Do not invent", prompt)
+
+    def test_prompt_scales_word_target_to_deepseek_output_limit(self):
+        class DeepSeekProvider:
+            def effective_max_output_tokens(self, model, requested):
+                return 8192
+
+        bundle = ChapterBundle(
+            chapter_number=2,
+            chapter_title="Testing",
+        )
+
+        prompt = _build_chapter_prompt(
+            "Test Course",
+            123,
+            bundle,
+            max_output_tokens=32768,
+            client=DeepSeekProvider(),
+            model="deepseek-chat",
+        )
+
+        self.assertIn("3,378-4,505 words", prompt)
+        self.assertNotIn("8,000-12,000 words", prompt)
+
+    def test_prompt_keeps_large_output_target_capped_at_12k_words(self):
+        bundle = ChapterBundle(
+            chapter_number=2,
+            chapter_title="Testing",
+        )
+
+        prompt = _build_chapter_prompt(
+            "Test Course",
+            123,
+            bundle,
+            max_output_tokens=32768,
+        )
+
+        self.assertIn("9,000-12,000 words", prompt)
 
 
 class CourseSynthesisTests(unittest.TestCase):

@@ -43,6 +43,22 @@ def _effective_max_output_tokens(
     return limit
 
 
+def resolve_effective_max_output_tokens(
+    *,
+    provider: str,
+    model: str,
+    requested: int,
+    configured_limit: int | None,
+) -> int:
+    """Resolve the provider/model output limit for callers that build prompts."""
+    return _effective_max_output_tokens(
+        provider=provider,
+        model=model,
+        requested=requested,
+        configured_limit=configured_limit,
+    )
+
+
 def _uses_max_completion_tokens(provider: str, model: str) -> bool:
     """Return whether a provider's model uses max_completion_tokens."""
     if provider != "openai":
@@ -216,6 +232,14 @@ class GeminiProvider:
         self._client = genai.Client(api_key=api_key)
         self.max_output_tokens = max_output_tokens
 
+    def effective_max_output_tokens(self, model: str, requested: int) -> int:
+        return _effective_max_output_tokens(
+            provider="gemini",
+            model=model,
+            requested=requested,
+            configured_limit=self.max_output_tokens,
+        )
+
     def generate_text(
         self,
         *,
@@ -321,6 +345,14 @@ class OpenAICompatibleProvider:
         else:
             self._client = OpenAI(api_key=api_key)
 
+    def effective_max_output_tokens(self, model: str, requested: int) -> int:
+        return _effective_max_output_tokens(
+            provider=self.provider,
+            model=model,
+            requested=requested,
+            configured_limit=self.max_output_tokens,
+        )
+
     def generate_text(
         self,
         *,
@@ -420,6 +452,14 @@ class AnthropicProvider:
         self.api_key = api_key
         self.base_url = base_url.rstrip("/")
         self.max_output_tokens = max_output_tokens
+
+    def effective_max_output_tokens(self, model: str, requested: int) -> int:
+        return _effective_max_output_tokens(
+            provider="anthropic",
+            model=model,
+            requested=requested,
+            configured_limit=self.max_output_tokens,
+        )
 
     def generate_text(
         self,
