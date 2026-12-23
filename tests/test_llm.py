@@ -225,6 +225,38 @@ class ProviderFactoryTests(unittest.TestCase):
             ):
                 create_text_provider("kimi")
 
+    def test_openai_uses_strict_json_schema(self):
+        """OpenAI-compatible providers send a strict JSON schema when supplied."""
+        client = mock.Mock()
+        client.chat.completions.create.return_value.choices = [
+            mock.Mock(message=mock.Mock(content='{"answer":"ok"}'))
+        ]
+
+        with mock.patch("openai.OpenAI", return_value=client):
+            provider = create_text_provider(
+                "openai",
+                api_key="test-key",
+                base_url="https://example.test/v1",
+            )
+
+        text = provider.generate_text(
+            model="openai-test",
+            prompt="Answer",
+            response_schema={
+                "type": "object",
+                "properties": {"answer": {"type": "string"}},
+            },
+        )
+
+        self.assertEqual(text, '{"answer":"ok"}')
+        call = client.chat.completions.create.call_args.kwargs
+        response_format = call["response_format"]
+        self.assertEqual(response_format["type"], "json_schema")
+        self.assertTrue(response_format["json_schema"]["strict"])
+        self.assertFalse(
+            response_format["json_schema"]["schema"]["additionalProperties"]
+        )
+
     def test_gemini_uses_provider_safe_json_schema(self):
         """Gemini uses response_json_schema and inlines Pydantic refs."""
         client = mock.Mock()

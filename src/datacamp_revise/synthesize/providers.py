@@ -5,7 +5,7 @@ import base64
 import copy
 import os
 from dataclasses import dataclass
-from typing import Iterable, Protocol
+from typing import Any, Iterable, Protocol, cast
 
 
 DEFAULT_MAX_OUTPUT_TOKENS = 32768
@@ -48,7 +48,12 @@ def _strict_json_schema(schema: dict) -> dict:
                     f"Provider response schema contains recursive $ref: {ref}"
                 )
             ref_target = resolve_ref(ref)
-            normalized.update(normalize(ref_target, ref_stack | {ref}))
+            normalized_ref = normalize(ref_target, ref_stack | {ref})
+            if not isinstance(normalized_ref, dict):
+                raise RuntimeError(
+                    f"Provider response $ref does not target an object: {ref}"
+                )
+            normalized.update(normalized_ref)
             for key, value in node.items():
                 if key != "$ref":
                     normalized[key] = normalize(value, ref_stack)
@@ -155,7 +160,7 @@ class GeminiProvider:
                 }
             )
 
-        config: dict = {
+        config: dict[str, Any] = {
             "response_mime_type": "application/json",
             "temperature": temperature,
             "max_output_tokens": max_tokens,
@@ -165,8 +170,8 @@ class GeminiProvider:
 
         response = self._client.models.generate_content(
             model=model,
-            contents=contents,
-            config=config,
+            contents=cast(Any, contents),
+            config=cast(Any, config),
         )
         text = getattr(response, "text", None)
         if not isinstance(text, str) or not text.strip():
@@ -193,10 +198,10 @@ class OpenAICompatibleProvider:
                 "OpenAI-compatible providers require the 'openai' package"
             ) from exc
 
-        kwargs = {"api_key": api_key}
         if base_url:
-            kwargs["base_url"] = base_url
-        self._client = OpenAI(**kwargs)
+            self._client = OpenAI(api_key=api_key, base_url=base_url)
+        else:
+            self._client = OpenAI(api_key=api_key)
 
     def generate_text(
         self,
@@ -233,11 +238,23 @@ class OpenAICompatibleProvider:
                 }
             )
 
+        if response_schema is None:
+            response_format: dict[str, Any] = {"type": "json_object"}
+        else:
+            response_format = {
+                "type": "json_schema",
+                "json_schema": {
+                    "name": "provider_response",
+                    "strict": True,
+                    "schema": _strict_json_schema(response_schema),
+                },
+            }
+
         response = self._client.chat.completions.create(
             model=model,
-            messages=[{"role": "user", "content": content}],
+            messages=cast(Any, [{"role": "user", "content": content}]),
             temperature=temperature,
-            response_format={"type": "json_object"},
+            response_format=cast(Any, response_format),
             max_tokens=max_tokens,
             timeout=300,
         )
