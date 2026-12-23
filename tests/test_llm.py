@@ -264,6 +264,48 @@ class ProviderFactoryTests(unittest.TestCase):
             response_format["json_schema"]["schema"]["additionalProperties"]
         )
 
+    def test_deepseek_uses_json_object_format_with_schema(self):
+        client = mock.Mock()
+        client.chat.completions.create.return_value.choices = [
+            mock.Mock(message=mock.Mock(content='{"answer":"ok"}'))
+        ]
+
+        with mock.patch("openai.OpenAI", return_value=client):
+            provider = create_text_provider("deepseek", api_key="test-key")
+
+        provider.generate_text(
+            model="deepseek-chat",
+            prompt="Answer",
+            response_schema={
+                "type": "object",
+                "properties": {"answer": {"type": "string"}},
+            },
+        )
+
+        call = client.chat.completions.create.call_args.kwargs
+        self.assertEqual(call["response_format"], {"type": "json_object"})
+
+    def test_kimi_uses_json_object_format_with_schema(self):
+        client = mock.Mock()
+        client.chat.completions.create.return_value.choices = [
+            mock.Mock(message=mock.Mock(content='{"answer":"ok"}'))
+        ]
+
+        with mock.patch("openai.OpenAI", return_value=client):
+            provider = create_text_provider("kimi", api_key="test-key")
+
+        provider.generate_text(
+            model="kimi-test",
+            prompt="Answer",
+            response_schema={
+                "type": "object",
+                "properties": {"answer": {"type": "string"}},
+            },
+        )
+
+        call = client.chat.completions.create.call_args.kwargs
+        self.assertEqual(call["response_format"], {"type": "json_object"})
+
     def test_gpt4o_mini_uses_completion_limit_and_parameter(self):
         client = mock.Mock()
         client.chat.completions.create.return_value.choices = [
@@ -517,6 +559,7 @@ class ProviderFactoryTests(unittest.TestCase):
                         "additionalProperties": False,
                     },
                 },
+                "required": ["answer", "nested"],
                 "additionalProperties": False,
             },
         )
@@ -573,6 +616,14 @@ class ProviderFactoryTests(unittest.TestCase):
         self.assertFalse(
             strict["properties"]["items"]["items"]["additionalProperties"]
         )
+        self.assertEqual(
+            set(chapter_strict["required"]),
+            set(chapter_strict["properties"]),
+        )
+        chapter_properties = chapter_strict["properties"]
+        self.assertIn("null", json.dumps(chapter_properties["study_guide_markdown"]))
+        self.assertIn("null", json.dumps(chapter_properties["code_examples"]["items"]["properties"]["source_ref"]))
+        self.assertIn("null", json.dumps(chapter_properties["flashcards"]["items"]["properties"]["tags"]))
         self.assertNotIn("$defs", json.dumps(chapter_strict))
         self.assertNotIn("$ref", json.dumps(chapter_strict))
         self.assertFalse(chapter_strict["additionalProperties"])

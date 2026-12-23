@@ -59,6 +59,29 @@ def _strict_json_schema(schema: dict) -> dict:
     """Return a provider-safe JSON schema with local refs inlined."""
     result = copy.deepcopy(schema)
 
+    def make_nullable(node: dict) -> dict:
+        nullable = copy.deepcopy(node)
+        nullable.pop("default", None)
+        if "anyOf" in nullable:
+            any_of = nullable["anyOf"]
+            if not isinstance(any_of, list):
+                return nullable
+            if not any(
+                isinstance(option, dict) and "type" in option and option["type"] == "null"
+                for option in any_of
+            ):
+                nullable["anyOf"] = [*any_of, {"type": "null"}]
+        elif "type" in nullable:
+            type_value = nullable["type"]
+            if isinstance(type_value, list):
+                if "null" not in type_value:
+                    nullable["type"] = [*type_value, "null"]
+            elif type_value != "null":
+                return {"anyOf": [nullable, {"type": "null"}]}
+        else:
+            return {"anyOf": [nullable, {"type": "null"}]}
+        return nullable
+
     def resolve_ref(ref: str) -> dict:
         if not ref.startswith("#/"):
             raise RuntimeError(
@@ -111,6 +134,30 @@ def _strict_json_schema(schema: dict) -> dict:
             properties = normalized.get("properties")
             if isinstance(properties, dict):
                 normalized["properties"] = normalize(properties)
+                original_required = node.get("required")
+                required_names = (
+                    set(original_required)
+                    if isinstance(original_required, list)
+                    else set()
+                )
+                normalized_properties = normalized["properties"]
+                for property_name, property_schema in normalized_properties.items():
+                    if (
+                        not isinstance(property_schema, dict)
+                        or (
+                            isinstance(original_required, list)
+                            and property_name not in required_names
+                        )
+                        or (
+                            isinstance(property_schema, dict)
+                            and "default" in property_schema
+                        )
+                    ):
+                        if isinstance(property_schema, dict):
+                            normalized_properties[property_name] = make_nullable(
+                                property_schema
+                            )
+                normalized["required"] = list(normalized_properties)
 
         return normalized
 
@@ -311,7 +358,7 @@ class OpenAICompatibleProvider:
 
         if response_schema is None:
             response_format: dict[str, Any] = {"type": "json_object"}
-        else:
+        elif self.provider == "openai":
             response_format = {
                 "type": "json_schema",
                 "json_schema": {
@@ -320,6 +367,8 @@ class OpenAICompatibleProvider:
                     "schema": _strict_json_schema(response_schema),
                 },
             }
+        else:
+            response_format = {"type": "json_object"}
 
         effective_max_tokens = _effective_max_output_tokens(
             provider=self.provider,
@@ -603,7 +652,7 @@ def create_text_provider(
         return OpenAICompatibleProvider(
             key,
             base_url,
-            provider="openai",
+            provider="openai" if provider == "openai" else "openai_compatible",
             max_output_tokens=max_output_tokens,
         )
 
