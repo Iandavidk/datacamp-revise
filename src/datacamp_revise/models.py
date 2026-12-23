@@ -1,7 +1,7 @@
 """Pydantic data models for the DataCamp revision pipeline."""
 from __future__ import annotations
 from pathlib import Path
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class CourseManifest(BaseModel):
@@ -70,12 +70,22 @@ class CodeExample(BaseModel):
     code: str
     source_ref: str = ""
 
+    @field_validator("source_ref", mode="before")
+    @classmethod
+    def map_null_source_ref_to_default(cls, value):
+        return "" if value is None else value
+
 
 class Flashcard(BaseModel):
     """The flashcard pydantic data model."""
     front: str
     back: str
     tags: list[str] = Field(default_factory=list)
+
+    @field_validator("tags", mode="before")
+    @classmethod
+    def map_null_tags_to_default(cls, value):
+        return [] if value is None else value
 
 
 class ActiveRecallQa(BaseModel):
@@ -95,6 +105,11 @@ class ChapterRevision(BaseModel):
     code_examples: list[CodeExample]
     active_recall_qa: list[ActiveRecallQa]
     flashcards: list[Flashcard]
+
+    @field_validator("study_guide_markdown", mode="before")
+    @classmethod
+    def map_null_study_guide_to_default(cls, value):
+        return "" if value is None else value
 
 
 class CourseSummary(BaseModel):

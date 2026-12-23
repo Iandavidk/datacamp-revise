@@ -5,7 +5,12 @@ import tempfile
 from pathlib import Path
 from unittest import mock
 
-from datacamp_revise.models import ChapterBundle, ChapterRevision
+from datacamp_revise.models import (
+    ChapterBundle,
+    ChapterRevision,
+    CodeExample,
+    Flashcard,
+)
 from datacamp_revise.synthesize.llm import (
     EmptySource,
     OutputTruncated,
@@ -78,6 +83,34 @@ class ResponseTextTests(unittest.TestCase):
 
 class ChapterPromptTests(unittest.TestCase):
     """The chapter prompt tests type."""
+    def test_null_provider_values_map_to_model_defaults(self):
+        code_example = CodeExample.model_validate({
+            "title": "Example",
+            "explanation": "Explanation",
+            "code": "print('hello')",
+            "source_ref": None,
+        })
+        flashcard = Flashcard.model_validate({
+            "front": "Question",
+            "back": "Answer",
+            "tags": None,
+        })
+        revision = ChapterRevision.model_validate({
+            "chapter_number": 1,
+            "chapter_title": "Basics",
+            "study_guide_markdown": None,
+            "mental_model_summary": "Summary",
+            "key_concepts": ["Concept"],
+            "common_pitfalls": ["Pitfall"],
+            "code_examples": [code_example.model_dump()],
+            "active_recall_qa": [],
+            "flashcards": [flashcard.model_dump()],
+        })
+
+        self.assertEqual(revision.study_guide_markdown, "")
+        self.assertEqual(revision.code_examples[0].source_ref, "")
+        self.assertEqual(revision.flashcards[0].tags, [])
+
     def test_empty_bundle_is_detected_when_sources_contain_only_blank_text(self):
         bundle = ChapterBundle(
             chapter_number=2,
